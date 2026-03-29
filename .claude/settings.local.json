@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:echecs.asso.fr)",
+      "Bash(pip show:*)",
+      "Bash(pip install:*)",
+      "Bash(python -c \"import scraper; print\\(''scraper OK''\\)\")",
+      "Bash(python -c \"import app; print\\(''app OK''\\)\")",
+      "Bash(python -c \"import scraper, app; print\\(''OK''\\)\")",
+      "Bash(python app.py)",
+      "Bash(timeout /t 3)",
+      "Bash(curl -s -o nul -w \"%{http_code}\" http://localhost:5000)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5000)",
+      "Bash(curl -s \"http://localhost:5000/api/tournament/70439?refresh=1\")",
+      "Bash(netstat -ano)",
+      "Bash(findstr :5000)",
+      "Bash(findstr LISTENING)",
+      "Bash(taskkill /F /PID 21348)",
+      "Bash(taskkill /F /PID 27532)",
+      "Bash(wmic process:*)"
+    ]
+  }
+}
