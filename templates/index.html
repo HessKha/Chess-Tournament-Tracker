@@ -39,12 +39,12 @@ body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:14px
 .header h1 { font-size:16px; font-weight:700; white-space:nowrap; }
 .header .sep { color:var(--border); font-size:20px; }
 
-/* Ref input — accepts both a number and a full URL */
-.ref-form { display:flex; gap:8px; align-items:center; flex:1; min-width:260px; }
+/* Ref input */
+.ref-form { display:flex; gap:8px; align-items:center; flex-shrink:0; }
 #refInput {
   background:var(--surface2); border:1px solid var(--border); color:var(--text);
   border-radius:var(--radius); padding:6px 10px; font-size:13px;
-  flex:1; min-width:110px; max-width:440px; outline:none;
+  width:240px; min-width:100px; outline:none;
 }
 #refInput:focus { border-color:var(--accent); }
 #refInput::placeholder { color:var(--muted); font-size:12px; }
@@ -56,23 +56,43 @@ body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:14px
 .btn.secondary:hover { color:var(--text); border-color:var(--muted); }
 .btn:disabled { opacity:.45; cursor:default; }
 
-.tournament-info { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; overflow:hidden; }
-.tournament-name { font-weight:600; color:var(--accent); font-size:13px;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.tournament-meta { display:flex; flex-wrap:wrap; gap:3px 14px; align-items:center; }
-.tournament-dates { font-size:12px; color:var(--muted); white-space:nowrap; }
-.tournament-meta-item { font-size:12px; color:var(--muted); white-space:nowrap; }
 .spinner { width:16px; height:16px; border:2px solid var(--border); border-top-color:var(--accent);
   border-radius:50%; animation:spin .7s linear infinite; display:none; flex-shrink:0; }
 @keyframes spin { to { transform:rotate(360deg); } }
 .error-msg { color:var(--loss); font-size:12px; display:none; }
 
-/* ── STATUS BANNER ── */
-#statusBanner { display:none; padding:10px 24px; font-size:16px; font-weight:700;
-  border-bottom:1px solid var(--border); flex-shrink:0; }
-#statusBanner.finished    { background:rgba(34,197,94,.08);  color:var(--win); }
-#statusBanner.ongoing     { background:rgba(56,189,248,.08); color:var(--ongoing); }
-#statusBanner.not_started { background:rgba(245,158,11,.08); color:var(--draw); }
+/* ── TOURNAMENT BADGES ── */
+.tournament-list {
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+  flex:1; min-width:0; overflow:hidden;
+}
+.t-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:20px; padding:3px 10px 3px 8px;
+  font-size:12px; font-weight:600; white-space:nowrap;
+  max-width:240px; overflow:hidden;
+}
+.t-badge .t-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
+.t-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.t-remove {
+  background:none; border:none; color:var(--muted); cursor:pointer;
+  font-size:15px; padding:0 0 0 2px; line-height:1; flex-shrink:0;
+}
+.t-remove:hover { color:var(--loss); }
+
+/* ── AUTO-REFRESH CONTROL ── */
+.refresh-ctrl { display:flex; align-items:center; gap:5px; flex-shrink:0; white-space:nowrap; }
+.refresh-ctrl label { font-size:14px; color:var(--muted); cursor:default; }
+.refresh-ctrl select {
+  background:var(--surface2); border:1px solid var(--border); color:var(--text);
+  border-radius:var(--radius); padding:4px 8px; font-size:12px; outline:none; cursor:pointer;
+}
+.refresh-ctrl select:focus { border-color:var(--accent); }
+.countdown {
+  font-size:11px; color:var(--muted); min-width:32px; text-align:right;
+  font-variant-numeric:tabular-nums;
+}
 
 /* ── TABS ── */
 .tabs { background:var(--surface); border-bottom:1px solid var(--border);
@@ -104,19 +124,45 @@ body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:14px
 .pill:hover:not(.active) { color:var(--text); }
 
 .player-list { display:flex; flex-direction:column; gap:2px; overflow-y:auto; flex:1; min-height:0; }
-.player-row { display:flex; align-items:center; gap:8px; padding:5px 8px;
+.player-row { display:flex; align-items:flex-start; gap:8px; padding:5px 8px;
   border-radius:var(--radius); cursor:pointer; user-select:none; }
 .player-row:hover { background:var(--surface2); }
 .player-row.selected { background:rgba(79,126,248,.12); }
-.player-row input[type=checkbox] { accent-color:var(--accent); cursor:pointer; flex-shrink:0; }
-.player-row .pname { font-size:12px; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.player-row .pelo { font-size:11px; color:var(--muted); white-space:nowrap; }
+.player-row input[type=checkbox] { accent-color:var(--accent); cursor:pointer; flex-shrink:0; margin-top:2px; }
+.player-row .pname { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.player-row .pelo { font-size:11px; color:var(--muted); white-space:nowrap; margin-left:4px; }
+.pclub { font-size:10px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+.ptournoi {
+  font-size:10px; color:var(--accent); white-space:nowrap; flex-shrink:0;
+  border:1px solid var(--border); border-radius:10px; padding:0 5px; margin-left:2px;
+}
 
-.search-input { width:100%; background:var(--surface2); border:1px solid var(--border);
+.search-input { background:var(--surface2); border:1px solid var(--border);
   color:var(--text); border-radius:var(--radius); padding:6px 10px; font-size:12px;
-  outline:none; margin-bottom:8px; }
+  outline:none; width:100%; margin-bottom:8px; }
 .search-input:focus { border-color:var(--accent); }
 .select-actions { display:flex; gap:6px; margin-bottom:8px; }
+
+/* ── LAST UPDATE ── */
+.last-update { font-size:10px; color:var(--muted); white-space:nowrap; }
+
+/* ── TOURNOIS PANEL ── */
+.tournois-panel { padding:24px; display:flex; flex-direction:column; gap:16px;
+  overflow:auto; width:100%; }
+.t-info-card { background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:20px; }
+.t-info-card-header { display:flex; justify-content:space-between; align-items:center;
+  gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+.t-info-card-name { font-size:15px; font-weight:700; }
+.t-status-badge { font-size:12px; font-weight:700; padding:3px 12px; border-radius:20px; white-space:nowrap; }
+.t-status-badge.ongoing     { background:var(--ongoing-bg); color:var(--ongoing); }
+.t-status-badge.finished    { background:var(--win-bg);     color:var(--win); }
+.t-status-badge.not_started { background:var(--draw-bg);    color:var(--draw); }
+.t-info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+.t-info-item { display:flex; flex-direction:column; gap:3px; }
+.t-info-label { font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.07em; color:var(--muted); }
+.t-info-value { font-size:13px; }
 
 .legend { display:flex; flex-direction:column; gap:5px; }
 .legend-item { display:flex; align-items:center; gap:7px; font-size:11px; color:var(--muted); }
@@ -142,6 +188,13 @@ tr:last-child td { border-bottom:none; }
 th.opp-col { background:color-mix(in srgb, var(--surface) 75%, rgba(90,74,122,1) 25%) !important;
   border-left:2px solid var(--opp-border); color:#c0aee0; }
 td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90,74,122,.25); }
+
+/* ── MATRIX GROUP HEADER ── */
+.matrix-group-header td {
+  background:var(--surface2) !important; color:var(--accent);
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.06em; border-top:2px solid var(--border); padding:6px 12px;
+}
 
 /* ── BADGES ── */
 .badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px;
@@ -206,24 +259,20 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
 
 /* ── RESPONSIVE – mobile (≤ 767 px) ── */
 @media (max-width: 767px) {
-  /* Header */
   .header { padding:8px 12px; gap:6px; flex-wrap:wrap; }
   .header h1 { font-size:13px; }
   .header .sep { display:none; }
-  .ref-form { width:100%; min-width:unset; flex:unset; order:-1; }
-  #refInput { max-width:none; min-width:0; }
-  .tournament-info { width:100%; }
-  .tournament-name { font-size:12px; }
-  .tournament-dates, .tournament-meta-item { font-size:11px; }
+  .ref-form { width:100%; flex-shrink:unset; order:-1; }
+  #refInput { width:100%; min-width:0; }
+  .tournament-list { max-height:60px; overflow-y:auto; width:100%; }
+  .t-badge { max-width:160px; }
+  .refresh-ctrl { width:100%; justify-content:flex-end; }
 
-  /* Status banner */
   #statusBanner { padding:8px 12px; font-size:14px; }
 
-  /* Tabs: scroll horizontally if many */
   .tabs { padding:0 8px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .tab { padding:8px 12px; font-size:12px; }
 
-  /* Dashboard: stack sidebar above main content */
   #app { height:auto; min-height:100vh; }
   .content { overflow:visible; }
   .tab-panel { overflow:visible; }
@@ -233,41 +282,39 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
     width:100%; min-width:unset; max-height:300px;
     border-right:none; border-bottom:1px solid var(--border);
   }
-  /* Compact round pills */
   .round-pills { gap:3px; }
   .pill { padding:2px 7px; font-size:11px; }
-  /* Hide legend on mobile (space saving) */
   .sidebar > .sidebar-section:last-child { display:none; }
-  /* Player list area: let it scroll inside the sidebar */
   .sidebar-section.grow { min-height:0; }
 
-  /* Main view */
   .main-view { padding:10px; gap:16px; }
 
-  /* Tables */
   th, td { padding:5px 7px; font-size:12px; }
   .score-cell { font-size:13px; }
 
-  /* Matrix cells: narrower on mobile */
   .matrix-cell { min-width:110px; max-width:150px; }
   .mc-surname { font-size:10px; }
   .mc-firstname { font-size:9px; }
 
-  /* Fiche */
   .fiche-panel { padding:12px; gap:12px; }
   .fiche-name { font-size:18px; }
   .fiche-elo, .fiche-club { font-size:12px; }
   .fiche-pts { font-size:15px; }
   .fiche-selector select { min-width:unset; width:100%; }
 
-  /* Summary table: hide Elo column to save space */
   .summary-elo { display:none; }
+  .summary-tournoi { display:none; }
+
+  .tournois-panel { padding:12px; }
+  .t-info-grid { grid-template-columns:1fr 1fr; }
+  .t-info-card { padding:14px; }
 }
 
 /* ── RESPONSIVE – small desktop / tablet (768 – 1023 px) ── */
 @media (min-width: 768px) and (max-width: 1023px) {
   .sidebar { width:200px; min-width:180px; }
   .matrix-cell { min-width:120px; }
+  .summary-tournoi { display:none; }
 }
 </style>
 </head>
@@ -280,31 +327,33 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
     <span class="sep">|</span>
     <div class="ref-form">
       <input id="refInput" type="text"
-             placeholder="Numéro (70439) ou lien complet FFE…"
-             value="70439" />
-      <button class="btn" id="loadBtn" onclick="loadTournament()">Charger</button>
-      <button class="btn secondary" id="refreshBtn"
-              onclick="loadTournament(true)" style="display:none">↺ Rafraîchir</button>
+             placeholder="Numéro (70439) ou lien FFE…" />
+      <button class="btn" id="loadBtn" onclick="addTournament()">Ajouter</button>
     </div>
     <div class="spinner" id="spinner"></div>
     <div class="error-msg" id="errorMsg"></div>
-    <div class="tournament-info">
-      <div class="tournament-name" id="tournamentName"></div>
-      <div class="tournament-meta">
-        <span class="tournament-dates" id="tournamentDates"></span>
-        <span class="tournament-meta-item" id="tournamentAddress"></span>
-        <span class="tournament-meta-item" id="tournamentCadence"></span>
-      </div>
+    <div class="tournament-list" id="tournamentList"></div>
+    <div class="refresh-ctrl">
+      <label for="autoRefreshSel">↺</label>
+      <select id="autoRefreshSel" onchange="setAutoRefresh(+this.value)">
+        <option value="0">Manuel</option>
+        <option value="120000">Auto 2 min</option>
+        <option value="300000">Auto 5 min</option>
+        <option value="600000">Auto 10 min</option>
+        <option value="1800000">Auto 30 min</option>
+      </select>
+      <button class="btn secondary" id="refreshAllBtn"
+              onclick="refreshAllTournaments()" style="display:none">↺ Rafraîchir</button>
+      <span class="countdown" id="countdown"></span>
+      <span class="last-update" id="lastUpdate"></span>
     </div>
   </div>
-
-  <!-- STATUS BANNER -->
-  <div id="statusBanner"></div>
 
   <!-- TABS -->
   <div class="tabs">
     <div class="tab active" id="tab-dashboard" onclick="switchTab('dashboard')">Dashboard multi-joueurs</div>
     <div class="tab" id="tab-fiche" onclick="switchTab('fiche')">Fiche joueur</div>
+    <div class="tab" id="tab-tournois" onclick="switchTab('tournois')">Tournois</div>
   </div>
 
   <!-- CONTENT -->
@@ -315,7 +364,7 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
       <div class="dashboard" id="dashboardInner">
         <div class="empty-state" style="width:100%">
           <div class="icon">♟</div>
-          <p>Entrez un numéro ou un lien de tournoi et cliquez sur <strong>Charger</strong>.</p>
+          <p>Entrez un numéro ou un lien de tournoi et cliquez sur <strong>Ajouter</strong>.</p>
         </div>
       </div>
     </div>
@@ -332,8 +381,18 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
         <div id="ficheContent">
           <div class="empty-state">
             <div class="icon">♟</div>
-            <p>Chargez un tournoi puis sélectionnez un joueur.</p>
+            <p>Ajoutez un tournoi puis sélectionnez un joueur.</p>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOURNOIS -->
+    <div class="tab-panel" id="panel-tournois">
+      <div class="tournois-panel" id="tournoisContent">
+        <div class="empty-state">
+          <div class="icon">♟</div>
+          <p>Ajoutez un tournoi pour voir les informations.</p>
         </div>
       </div>
     </div>
@@ -346,10 +405,16 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
 // STATE
 // ============================================================
 let STATE = {
-  data: null,
-  selectedPlayers: new Set(),
+  tournaments: {},            // { ref: apiResponseData }
+  selectedPlayers: new Set(), // Set<"ref:nr"> — clé composite string
   focusRound: null,
   playerFilter: '',
+  autoRefresh: 0,             // intervalle en ms (0 = manuel)
+  autoRefreshTimer: null,
+  _countdownTarget: null,
+  _countdownTicker: null,
+  _refreshing: false,
+  _lastRefreshTime: null,
 };
 
 // ============================================================
@@ -392,7 +457,6 @@ function fmtScore(s) {
   return String(s);
 }
 
-// Running scores aligned to player.rounds
 function runningScores(rounds) {
   let s = 0;
   return rounds.map(rd => {
@@ -403,10 +467,9 @@ function runningScores(rounds) {
   });
 }
 
-// Opponent's cumulative score just before a given round number
-function opponentScoreBefore(opponentName, roundNum) {
-  if (!opponentName || !STATE.data) return null;
-  const opp = Object.values(STATE.data.players).find(p => p.name === opponentName);
+function opponentScoreBefore(opponentName, roundNum, ref) {
+  if (!opponentName || !STATE.tournaments[ref]) return null;
+  const opp = Object.values(STATE.tournaments[ref].players).find(p => p.name === opponentName);
   if (!opp) return null;
   let s = 0;
   for (const rd of opp.rounds) {
@@ -417,7 +480,6 @@ function opponentScoreBefore(opponentName, roundNum) {
   return s;
 }
 
-// Split FFE name "DUPONT Jean" into {surname:"DUPONT", firstname:"Jean"}
 function splitName(fullName) {
   const words = (fullName || '').trim().split(/\s+/);
   const surnameWords = [];
@@ -431,61 +493,52 @@ function splitName(fullName) {
   return { surname, firstname };
 }
 
-function isTournamentComplete(player) {
-  if (!STATE.data) return false;
-  const N = STATE.data.num_rounds;
+function isTournamentComplete(player, ref) {
+  const tdata = STATE.tournaments[ref];
+  if (!tdata) return false;
+  const N = tdata.num_rounds;
   return N > 0 && player.rounds.length >= N &&
     player.rounds.every(rd => !['upcoming','ongoing','unknown'].includes(rd.result));
 }
 
 // ============================================================
-// REF PARSING — accept both "70439" and full FFE URL
+// REF PARSING
 // ============================================================
 function parseRef(raw) {
   const s = raw.trim();
-  // Try to extract Ref= from a URL
   const m = s.match(/[?&][Rr]ef=(\d+)/);
   if (m) return m[1];
-  // Plain number or path
   return s;
 }
 
 // ============================================================
-// LOAD
+// MULTI-TOURNAMENT MANAGEMENT
 // ============================================================
-async function loadTournament(refresh = false) {
-  const raw = document.getElementById('refInput').value;
-  const ref = parseRef(raw);
+async function addTournament(ref) {
+  if (ref === undefined || ref === null) {
+    const raw = document.getElementById('refInput').value;
+    ref = parseRef(raw);
+  }
   if (!ref) return;
+  document.getElementById('refInput').value = '';
+  await _fetchTournament(ref, STATE.tournaments[ref] !== undefined);
+}
 
-  clearResults();
+async function _fetchTournament(ref, forceRefresh) {
   setLoading(true);
   clearError();
-
   try {
-    const url = `/api/tournament/${ref}` + (refresh ? '?refresh=1' : '');
+    const url = `/api/tournament/${ref}` + (forceRefresh ? '?refresh=1' : '');
     const resp = await fetch(url);
     const data = await resp.json();
     if (data.error) throw new Error(data.error);
-
-    STATE.data = data;
-    STATE.selectedPlayers = new Set();
-    STATE.focusRound = null;
-    STATE.playerFilter = '';
-
-    const t = data.tournament;
-    const numP = Object.keys(data.players).length;
-
-    document.getElementById('tournamentName').textContent =
-      `${t.name || 'Tournoi '+ref}  ·  ${data.num_rounds} rondes`;
-    if (t.dates)   document.getElementById('tournamentDates').textContent   = '📅 ' + t.dates;
-    if (t.address) document.getElementById('tournamentAddress').textContent = '📍 ' + t.address;
-    if (t.cadence) document.getElementById('tournamentCadence').textContent = '⏱ ' + t.cadence;
-    document.getElementById('refreshBtn').style.display = '';
-
-    showStatusBanner(t.status || 'ongoing', numP, data.num_rounds);
+    STATE.tournaments[ref] = data;
+    _setLastRefresh();
+    renderTournamentBadges();
     buildDashboard();
     buildFicheSelector();
+    buildTournoisPanel();
+    setAutoRefresh(STATE.autoRefresh);
   } catch(e) {
     showError(e.message || 'Erreur lors du chargement');
   } finally {
@@ -493,58 +546,213 @@ async function loadTournament(refresh = false) {
   }
 }
 
-function showStatusBanner(status, numPlayers, numRounds) {
-  const el = document.getElementById('statusBanner');
-  const icons  = { finished:'🏁', ongoing:'▶', not_started:'⏳' };
-  const labels = { finished:'Tournoi terminé', ongoing:'Tournoi en cours',
-                   not_started:'Pas encore commencé — aucun résultat disponible' };
-  const detail = status !== 'not_started'
-    ? `  ·  ${numPlayers} joueurs  ·  ${numRounds} rondes` : '';
-  el.className   = status;
-  el.textContent = `${icons[status]||'ℹ'} ${labels[status]||status}${detail}`;
-  el.style.display = 'block';
+function removeTournament(ref) {
+  delete STATE.tournaments[ref];
+  for (const key of [...STATE.selectedPlayers]) {
+    if (key.startsWith(ref + ':')) STATE.selectedPlayers.delete(key);
+  }
+  renderTournamentBadges();
+  if (Object.keys(STATE.tournaments).length === 0) {
+    _resetUI();
+  } else {
+    buildDashboard();
+    buildFicheSelector();
+    buildTournoisPanel();
+  }
+  const ficheVal = document.getElementById('ficheSelect').value;
+  if (ficheVal && ficheVal.startsWith(ref + ':')) {
+    document.getElementById('ficheSelect').value = '';
+    renderFiche();
+  }
+  setAutoRefresh(STATE.autoRefresh);
 }
 
-function clearResults() {
-  STATE.data = null;
+async function refreshAllTournaments() {
+  if (STATE._refreshing) return;
+  const refs = Object.keys(STATE.tournaments);
+  if (!refs.length) return;
+  STATE._refreshing = true;
+  setLoading(true);
+  clearError();
+  try {
+    await Promise.all(refs.map(ref =>
+      fetch(`/api/tournament/${ref}?refresh=1`)
+        .then(r => r.json())
+        .then(data => { if (!data.error) STATE.tournaments[ref] = data; })
+    ));
+    _setLastRefresh();
+    renderTournamentBadges();
+    updateRoundPills();
+    updatePlayerListItems();
+    refreshMainView();
+    buildFicheSelector();
+    buildTournoisPanel();
+    updateStatusSection();
+  } catch(e) {
+    showError(e.message || 'Erreur lors du rafraîchissement');
+  } finally {
+    STATE._refreshing = false;
+    setLoading(false);
+  }
+}
+
+// ============================================================
+// TOURNAMENT BADGES
+// ============================================================
+function renderTournamentBadges() {
+  const el = document.getElementById('tournamentList');
+  if (!el) return;
+  const refs = Object.keys(STATE.tournaments);
+  if (!refs.length) { el.innerHTML = ''; return; }
+  el.innerHTML = refs.map(ref => {
+    const t = STATE.tournaments[ref].tournament;
+    const name = shortTournamentName(ref);
+    const dotColor = statusDotColor(t.status);
+    const title = [t.name, t.dates, t.address, t.cadence].filter(Boolean).join(' · ');
+    return `<div class="t-badge" title="${esc(title)}">
+      <span class="t-dot" style="background:${dotColor}"></span>
+      <span class="t-name">${esc(name)}</span>
+      <button class="t-remove" onclick="removeTournament('${esc(ref)}')" title="Retirer">×</button>
+    </div>`;
+  }).join('');
+}
+
+function shortTournamentName(ref) {
+  const t = STATE.tournaments[ref];
+  if (!t) return ref;
+  const name = t.tournament.name || ('Tournoi ' + ref);
+  return name.length > 30 ? name.slice(0, 28) + '…' : name;
+}
+
+function statusDotColor(status) {
+  if (status === 'ongoing')     return 'var(--win)';
+  if (status === 'finished')    return 'var(--muted)';
+  if (status === 'not_started') return 'var(--draw)';
+  return 'var(--muted)';
+}
+
+// ============================================================
+// AUTO-REFRESH
+// ============================================================
+function setAutoRefresh(ms) {
+  if (STATE.autoRefreshTimer) clearInterval(STATE.autoRefreshTimer);
+  _stopCountdownTicker();
+  STATE.autoRefresh = ms;
+  const hasData = Object.keys(STATE.tournaments).length > 0;
+  const btn = document.getElementById('refreshAllBtn');
+
+  if (!ms) {
+    if (btn) btn.style.display = hasData ? '' : 'none';
+    return;
+  }
+
+  if (btn) btn.style.display = 'none';
+  const fire = () => {
+    if (!Object.keys(STATE.tournaments).length) return;
+    refreshAllTournaments();
+    STATE._countdownTarget = new Date(Date.now() + ms);
+  };
+  STATE._countdownTarget = new Date(Date.now() + ms);
+  STATE.autoRefreshTimer = setInterval(fire, ms);
+  _startCountdownTicker();
+}
+
+function _startCountdownTicker() {
+  _stopCountdownTicker();
+  const el = document.getElementById('countdown');
+  if (!el) return;
+  const tick = () => {
+    if (!STATE._countdownTarget) { el.textContent = ''; return; }
+    const remaining = STATE._countdownTarget - Date.now();
+    if (remaining <= 0) { el.textContent = '…'; return; }
+    const secs = Math.ceil(remaining / 1000);
+    el.textContent = secs >= 60 ? Math.ceil(secs / 60) + 'm' : secs + 's';
+  };
+  tick();
+  STATE._countdownTicker = setInterval(tick, 1000);
+}
+
+function _stopCountdownTicker() {
+  if (STATE._countdownTicker) { clearInterval(STATE._countdownTicker); STATE._countdownTicker = null; }
+  STATE._countdownTarget = null;
+  const el = document.getElementById('countdown');
+  if (el) el.textContent = '';
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    _stopCountdownTicker();
+  } else if (STATE.autoRefresh > 0) {
+    if (!STATE._countdownTarget || Date.now() >= STATE._countdownTarget) {
+      refreshAllTournaments();
+      STATE._countdownTarget = new Date(Date.now() + STATE.autoRefresh);
+    }
+    _startCountdownTicker();
+  }
+});
+
+// ============================================================
+// RESET UI
+// ============================================================
+function _resetUI() {
   STATE.selectedPlayers = new Set();
   STATE.focusRound = null;
   STATE.playerFilter = '';
-  document.getElementById('tournamentName').textContent    = '';
-  document.getElementById('tournamentDates').textContent   = '';
-  document.getElementById('tournamentAddress').textContent = '';
-  document.getElementById('tournamentCadence').textContent = '';
-  document.getElementById('refreshBtn').style.display = 'none';
-  const sb = document.getElementById('statusBanner');
-  sb.style.display = 'none'; sb.className = '';
   document.getElementById('dashboardInner').innerHTML = `
     <div class="empty-state" style="width:100%">
-      <div class="icon">♟</div><p>Chargement en cours…</p>
+      <div class="icon">♟</div>
+      <p>Entrez un numéro ou un lien de tournoi et cliquez sur <strong>Ajouter</strong>.</p>
     </div>`;
   document.getElementById('ficheSelect').innerHTML =
     '<option value="">— Sélectionner un joueur —</option>';
   document.getElementById('ficheContent').innerHTML = `
     <div class="empty-state">
       <div class="icon">♟</div>
-      <p>Chargez un tournoi puis sélectionnez un joueur.</p>
+      <p>Ajoutez un tournoi puis sélectionnez un joueur.</p>
     </div>`;
+  const tc = document.getElementById('tournoisContent');
+  if (tc) tc.innerHTML = `
+    <div class="empty-state">
+      <div class="icon">♟</div>
+      <p>Ajoutez un tournoi pour voir les informations.</p>
+    </div>`;
+  const lu = document.getElementById('lastUpdate');
+  if (lu) lu.textContent = '';
+}
+
+// ============================================================
+// AGGREGATION HELPER
+// ============================================================
+function _allPlayers() {
+  const items = [];
+  for (const [ref, tdata] of Object.entries(STATE.tournaments)) {
+    const tName = shortTournamentName(ref);
+    for (const player of Object.values(tdata.players)) {
+      items.push({ ref, nr: player.nr, player, tournamentName: tName });
+    }
+  }
+  return items;
 }
 
 // ============================================================
 // DASHBOARD
 // ============================================================
 function buildDashboard() {
-  if (!STATE.data) return;
-  const numPlayers = Object.keys(STATE.data.players).length;
+  const refs = Object.keys(STATE.tournaments);
+  if (!refs.length) { _resetUI(); return; }
+  const totalPlayers = refs.reduce((n, ref) =>
+    n + Object.keys(STATE.tournaments[ref].players).length, 0);
   document.getElementById('dashboardInner').innerHTML = `
     <div class="sidebar">
+      <div class="sidebar-section" id="statusSection"></div>
       <div class="sidebar-section">
         <div class="sidebar-label">Ronde focus</div>
         <div class="round-pills" id="roundPills"></div>
       </div>
       <div class="sidebar-section grow">
-        <div class="sidebar-label">Joueurs (${numPlayers})</div>
-        <input class="search-input" id="playerSearch" placeholder="Rechercher…"
+        <div class="sidebar-label">Joueurs (${totalPlayers})</div>
+        <input class="search-input" id="playerSearch"
+               placeholder="Rechercher (joueur, club, tournoi)…"
                oninput="filterPlayers(this.value)" autocomplete="off">
         <div class="select-actions">
           <button class="btn secondary" style="font-size:11px;padding:3px 8px"
@@ -565,41 +773,127 @@ function buildDashboard() {
         </div>
       </div>
     </div>
-    <div class="main-view" id="mainView">
-      <div class="empty-state" style="width:100%;justify-content:flex-start;padding-top:40px">
-        <p>Sélectionnez des joueurs dans la liste à gauche.</p>
-      </div>
-    </div>`;
+    <div class="main-view" id="mainView"></div>`;
   updateRoundPills();
   updatePlayerListItems();
+  refreshMainView();
+  updateStatusSection();
 }
 
 function updateRoundPills() {
   const el = document.getElementById('roundPills');
   if (!el) return;
-  const N = STATE.data.num_rounds;
+  const maxRound = Object.values(STATE.tournaments)
+    .reduce((m, t) => Math.max(m, t.num_rounds || 0), 0);
   let html = `<div class="pill ${STATE.focusRound===null?'active':''}"
     onclick="setFocusRound(null)">Toutes</div>`;
-  for (let i = 1; i <= N; i++)
+  for (let i = 1; i <= maxRound; i++)
     html += `<div class="pill ${STATE.focusRound===i?'active':''}"
       onclick="setFocusRound(${i})">Rd${i}</div>`;
   el.innerHTML = html;
 }
 
+function _applyFilter(items) {
+  const f = STATE.playerFilter.toLowerCase();
+  if (!f) return items;
+  return items.filter(i =>
+    i.player.name.toLowerCase().includes(f) ||
+    (i.player.club||'').toLowerCase().includes(f) ||
+    i.tournamentName.toLowerCase().includes(f)
+  );
+}
+
+function _setLastRefresh() {
+  STATE._lastRefreshTime = new Date();
+  const el = document.getElementById('lastUpdate');
+  if (!el) return;
+  const d = STATE._lastRefreshTime;
+  const hh = d.getHours().toString().padStart(2,'0');
+  const mm = d.getMinutes().toString().padStart(2,'0');
+  el.textContent = `MàJ ${hh}:${mm}`;
+}
+
+function buildTournoisPanel() {
+  const el = document.getElementById('tournoisContent');
+  if (!el) return;
+  const refs = Object.keys(STATE.tournaments);
+  if (!refs.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">♟</div>
+      <p>Ajoutez un tournoi pour voir les informations.</p></div>`;
+    return;
+  }
+  const STATUS_FR = { finished:'Terminé', ongoing:'En cours', not_started:'Pas encore commencé' };
+  el.innerHTML = refs.map(ref => {
+    const td = STATE.tournaments[ref];
+    const t  = td.tournament;
+    const nP = Object.keys(td.players).length;
+    const cls = t.status || 'not_started';
+    const rows = [
+      t.dates   && ['Dates',     t.dates],
+      t.address && ['Lieu',      t.address],
+      t.cadence && ['Cadence',   t.cadence],
+      ['Rondes',    td.num_rounds || '—'],
+      ['Joueurs',   nP],
+      ['Référence', ref],
+    ].filter(Boolean);
+    return `<div class="t-info-card">
+      <div class="t-info-card-header">
+        <span class="t-info-card-name">${esc(t.name || 'Tournoi ' + ref)}</span>
+        <span class="t-status-badge ${cls}">${STATUS_FR[cls] || '—'}</span>
+      </div>
+      <div class="t-info-grid">
+        ${rows.map(([label, val]) => `
+          <div class="t-info-item">
+            <span class="t-info-label">${esc(label)}</span>
+            <span class="t-info-value">${esc(String(val))}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateStatusSection() {
+  const el = document.getElementById('statusSection');
+  if (!el) return;
+  const refs = Object.keys(STATE.tournaments);
+  if (!refs.length) { el.innerHTML = ''; return; }
+  const STATUS_FR = { finished:'Terminé', ongoing:'En cours', not_started:'Pas encore commencé' };
+  el.innerHTML = refs.map(ref => {
+    const t   = STATE.tournaments[ref].tournament;
+    const cls = t.status || 'not_started';
+    return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:5px">
+      <span class="t-dot" style="background:${statusDotColor(t.status)};flex-shrink:0"></span>
+      <span style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">
+        ${esc(shortTournamentName(ref))}
+      </span>
+      <span class="t-status-badge ${cls}" style="font-size:10px;padding:1px 7px">
+        ${STATUS_FR[cls] || '—'}
+      </span>
+    </div>`;
+  }).join('');
+}
+
 function updatePlayerListItems() {
   const el = document.getElementById('playerListItems');
   if (!el) return;
-  const filter = STATE.playerFilter.toLowerCase();
-  const all = Object.values(STATE.data.players)
-    .sort((a,b) => a.name.localeCompare(b.name));
-  const visible = filter ? all.filter(p => p.name.toLowerCase().includes(filter)) : all;
-  el.innerHTML = visible.map(p => {
-    const sel = STATE.selectedPlayers.has(p.nr);
-    return `<div class="player-row ${sel?'selected':''}" onclick="togglePlayer(${p.nr})">
+  const multiT = Object.keys(STATE.tournaments).length > 1;
+  let items = _applyFilter(_allPlayers().sort((a, b) => a.player.name.localeCompare(b.player.name)));
+  el.innerHTML = items.map(({ ref, nr, player: p, tournamentName }) => {
+    const key = `${ref}:${nr}`;
+    const sel = STATE.selectedPlayers.has(key);
+    return `<div class="player-row ${sel?'selected':''}" onclick="togglePlayer('${key}')">
       <input type="checkbox" ${sel?'checked':''}
-             onclick="event.stopPropagation();togglePlayer(${p.nr})">
-      <span class="pname">${esc(p.name)}</span>
-      <span class="pelo">${p.elo||'—'}</span>
+             onclick="event.stopPropagation();togglePlayer('${key}')">
+      <div style="flex:1;min-width:0;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:2px">
+          <span class="pname">${esc(p.name)}</span>
+          <span class="pelo">${p.elo||'—'}</span>
+        </div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap">
+          ${p.club ? `<span class="pclub">${esc(p.club)}</span>` : ''}
+          ${multiT ? `<span class="ptournoi">${esc(tournamentName)}</span>` : ''}
+        </div>
+      </div>
     </div>`;
   }).join('');
 }
@@ -609,17 +903,19 @@ function buildSummary() {
   const selected = getSelectedPlayers();
   if (!selected.length) return '';
   const focusR = STATE.focusRound;
+  const multiT = Object.keys(STATE.tournaments).length > 1;
 
-  const rows = selected.map(p => {
+  const rows = selected.map(({ ref, player: p, tournamentName }) => {
+    const tdata    = STATE.tournaments[ref];
     const played   = p.rounds.filter(r => !['upcoming','unknown'].includes(r.result));
     const lastRd   = played[played.length - 1];
     const scores   = runningScores(p.rounds);
-    const complete = isTournamentComplete(p);
+    const complete = isTournamentComplete(p, ref);
 
     const ptsDisp = fmtScore(typeof p.pts === 'number' ? p.pts : 0);
     const ptsNote = complete
       ? `<span class="score-note">Final</span>`
-      : `<span class="score-note">Rd ${played.length}/${STATE.data.num_rounds}</span>`;
+      : `<span class="score-note">Rd ${played.length}/${tdata.num_rounds}</span>`;
 
     let focusRd = focusR
       ? p.rounds.find(r => r.round === focusR)
@@ -633,7 +929,7 @@ function buildSummary() {
     if (focusRd) {
       const rdIdx = p.rounds.findIndex(r => r.round === focusRd.round);
       const sc    = rdIdx >= 0 ? scores[rdIdx] : null;
-      const oppSc = opponentScoreBefore(focusRd.opponent_name, focusRd.round);
+      const oppSc = opponentScoreBefore(focusRd.opponent_name, focusRd.round, ref);
       focusCell = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         ${badge(focusRd.result)} ${colorChip(focusRd.color)}
         <span><strong>${esc(focusRd.opponent_name||'—')}</strong>
@@ -649,9 +945,10 @@ function buildSummary() {
     }
 
     return `<tr>
-      <td><span class="player-link" onclick="openFiche(${p.nr})">${esc(p.name)}</span>
-          <div style="font-size:11px;color:var(--muted)">${esc(p.club||'')}</div></td>
+      <td><span class="player-link" onclick="openFiche('${esc(ref)}',${p.nr})">${esc(p.name)}</span></td>
       <td class="summary-elo" style="color:var(--muted);font-size:12px">${p.elo||'—'}</td>
+      <td style="font-size:12px;color:var(--muted)">${esc(p.club||'—')}</td>
+      <td class="summary-tournoi" style="font-size:11px;color:var(--accent)">${esc(tournamentName)}</td>
       <td class="score-cell" style="color:${complete?'var(--win)':'var(--text)'}">
         ${ptsDisp}${ptsNote}</td>
       <td>${lastCell}</td>
@@ -664,8 +961,13 @@ function buildSummary() {
     <div class="section-title">Synthèse (${selected.length} joueur${selected.length>1?'s':''})</div>
     <div class="tbl-wrap"><table>
       <thead><tr>
-        <th>Joueur</th><th class="summary-elo">Elo</th><th>Score</th>
-        <th>Dernière ronde</th><th>Ronde ${esc(focusLabel)}</th>
+        <th>Joueur</th>
+        <th class="summary-elo">Elo</th>
+        <th>Club</th>
+        <th class="summary-tournoi">Tournoi</th>
+        <th>Score</th>
+        <th>Dernière ronde</th>
+        <th>Ronde ${esc(focusLabel)}</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
@@ -676,40 +978,64 @@ function buildSummary() {
 function buildMatrix() {
   const selected = getSelectedPlayers();
   if (!selected.length) return '';
-  const N = STATE.data.num_rounds;
   const focusR = STATE.focusRound;
+  const multiT = Object.keys(STATE.tournaments).length > 1;
+  const N = Object.values(STATE.tournaments)
+    .reduce((m, t) => Math.max(m, t.num_rounds || 0), 0);
 
   let hdrs = '<th>Joueur</th><th>Score</th>';
   for (let i = 1; i <= N; i++)
     hdrs += `<th class="${focusR===i?'focus-col':''}" style="min-width:140px">Rd${i}</th>`;
 
-  const rows = selected.map(p => {
-    const scores   = runningScores(p.rounds);
-    const complete = isTournamentComplete(p);
-    let cells = `<td>
-      <span class="player-link" onclick="openFiche(${p.nr})">${esc(p.name)}</span>
-    </td>`;
-    cells += `<td class="score-cell" style="color:${complete?'var(--win)':'var(--text)'}">
-      ${fmtScore(p.pts)}
-      <span class="score-note">${complete?'Final':'Rd '+
-        p.rounds.filter(r=>!['upcoming','unknown'].includes(r.result)).length+'/'+N}</span>
-    </td>`;
-    for (let i = 1; i <= N; i++) {
-      const rd    = p.rounds.find(r => r.round === i);
-      const rdIdx = p.rounds.findIndex(r => r.round === i);
-      const sc    = rdIdx >= 0 ? scores[rdIdx] : null;
-      cells += `<td class="matrix-cell${focusR===i?' focus-col':''}">${matrixCell(rd, sc)}</td>`;
+  let bodyRows = '';
+  if (multiT) {
+    const groups = {};
+    for (const item of selected) {
+      if (!groups[item.ref]) groups[item.ref] = [];
+      groups[item.ref].push(item);
     }
-    return `<tr>${cells}</tr>`;
-  }).join('');
+    for (const [ref, items] of Object.entries(groups)) {
+      bodyRows += `<tr class="matrix-group-header">
+        <td colspan="${N + 2}">${esc(shortTournamentName(ref))}</td>
+      </tr>`;
+      bodyRows += items.map(({ ref: r, player: p }) => _matrixRow(p, r, N, focusR)).join('');
+    }
+  } else {
+    bodyRows = selected.map(({ ref, player: p }) => _matrixRow(p, ref, N, focusR)).join('');
+  }
 
   return `<div>
     <div class="section-title">Matrice des rondes</div>
     <div class="tbl-wrap"><table>
       <thead><tr>${hdrs}</tr></thead>
-      <tbody>${rows}</tbody>
+      <tbody>${bodyRows}</tbody>
     </table></div>
   </div>`;
+}
+
+function _matrixRow(p, ref, N, focusR) {
+  const tdata    = STATE.tournaments[ref];
+  const scores   = runningScores(p.rounds);
+  const complete = isTournamentComplete(p, ref);
+  const numR     = tdata ? tdata.num_rounds : N;
+  let cells = `<td>
+    <span class="player-link" onclick="openFiche('${esc(ref)}',${p.nr})">${esc(p.name)}</span>
+  </td>`;
+  cells += `<td class="score-cell" style="color:${complete?'var(--win)':'var(--text)'}">
+    ${fmtScore(p.pts)}
+    <span class="score-note">${complete ? 'Final' : 'Rd ' +
+      p.rounds.filter(r => !['upcoming','unknown'].includes(r.result)).length + '/' + numR}</span>
+  </td>`;
+  for (let i = 1; i <= N; i++) {
+    const rd    = p.rounds.find(r => r.round === i);
+    const rdIdx = p.rounds.findIndex(r => r.round === i);
+    const sc    = rdIdx >= 0 ? scores[rdIdx] : null;
+    const cell  = (rd === undefined && i > numR)
+      ? '<div class="mc-inner"><span style="color:var(--muted)">—</span></div>'
+      : matrixCell(rd, sc);
+    cells += `<td class="matrix-cell${focusR===i?' focus-col':''}">${cell}</td>`;
+  }
+  return `<tr>${cells}</tr>`;
 }
 
 function matrixCell(rd, sc) {
@@ -722,7 +1048,6 @@ function matrixCell(rd, sc) {
   const eloTxt = rd.opponent_elo ? `Elo ${rd.opponent_elo}` : '';
   const meta = [eloTxt, brd].filter(Boolean).join(' · ');
 
-  // Simple score after the round
   const scBadge = (sc && !['upcoming','ongoing','unknown'].includes(rd.result))
     ? `<span class="mc-sc">${fmtScore(sc.after)}</span>` : '';
 
@@ -770,27 +1095,36 @@ function refreshMainView() {
 // ============================================================
 function buildFicheSelector() {
   const sel = document.getElementById('ficheSelect');
-  const players = Object.values(STATE.data.players)
-    .sort((a,b) => a.name.localeCompare(b.name));
+  const allItems = _allPlayers().sort((a, b) => a.player.name.localeCompare(b.player.name));
+  const multiT = Object.keys(STATE.tournaments).length > 1;
   sel.innerHTML = '<option value="">— Sélectionner un joueur —</option>'
-    + players.map(p =>
-        `<option value="${p.nr}">${esc(p.name)} (${p.elo||'—'})</option>`
-      ).join('');
+    + allItems.map(({ ref, player: p, tournamentName }) => {
+        const suffix = multiT
+          ? ` (${esc(tournamentName)})`
+          : ` (${p.elo||'—'})`;
+        return `<option value="${esc(ref)}:${p.nr}">${esc(p.name)}${suffix}</option>`;
+      }).join('');
 }
 
 function renderFiche() {
-  const nr = parseInt(document.getElementById('ficheSelect').value);
+  const val = document.getElementById('ficheSelect').value;
   const container = document.getElementById('ficheContent');
-  if (!nr || !STATE.data) {
+  if (!val) {
     container.innerHTML = '<div class="empty-state"><div class="icon">♟</div>'
       + '<p>Sélectionnez un joueur.</p></div>';
     return;
   }
-  const p = STATE.data.players[String(nr)];
+  const colonIdx = val.indexOf(':');
+  if (colonIdx < 0) return;
+  const ref   = val.slice(0, colonIdx);
+  const nr    = val.slice(colonIdx + 1);
+  const tdata = STATE.tournaments[ref];
+  if (!tdata) return;
+  const p = tdata.players[String(nr)];
   if (!p) return;
 
   const scores   = runningScores(p.rounds);
-  const complete = isTournamentComplete(p);
+  const complete = isTournamentComplete(p, ref);
   const played   = p.rounds.filter(r => !['upcoming','unknown'].includes(r.result)).length;
 
   const rows = p.rounds.map((rd, idx) => {
@@ -798,7 +1132,6 @@ function renderFiche() {
     const brd    = rd.board ? `Éch. ${rd.board}` : '—';
     const oppCol = oppColor(rd.color);
 
-    // Score: value after round if played, before if upcoming/ongoing
     const isPlayed = !['upcoming','ongoing','unknown'].includes(rd.result);
     const scoreVal = isPlayed ? sc.after : sc.before;
     const sColor   = isPlayed ? (RESULT_COLOR[rd.result]||'var(--text)') : 'var(--muted)';
@@ -822,7 +1155,7 @@ function renderFiche() {
   }).join('');
 
   const ptsNote  = complete ? 'score final'
-    : `${played}/${STATE.data.num_rounds} rondes`;
+    : `${played}/${tdata.num_rounds} rondes`;
   const ptsColor = complete ? 'var(--win)' : 'var(--accent)';
 
   container.innerHTML = `
@@ -850,26 +1183,23 @@ function renderFiche() {
     </table></div>`;
 }
 
-function openFiche(nr) {
+function openFiche(ref, nr) {
   switchTab('fiche');
-  document.getElementById('ficheSelect').value = String(nr);
+  document.getElementById('ficheSelect').value = `${ref}:${nr}`;
   renderFiche();
 }
 
 // ============================================================
 // INTERACTIONS
 // ============================================================
-function togglePlayer(nr) {
-  if (STATE.selectedPlayers.has(nr)) STATE.selectedPlayers.delete(nr);
-  else STATE.selectedPlayers.add(nr);
+function togglePlayer(key) {
+  if (STATE.selectedPlayers.has(key)) STATE.selectedPlayers.delete(key);
+  else STATE.selectedPlayers.add(key);
   updatePlayerListItems();
   refreshMainView();
 }
 function selectAll() {
-  const f = STATE.playerFilter.toLowerCase();
-  const all = Object.values(STATE.data.players);
-  (f ? all.filter(p => p.name.toLowerCase().includes(f)) : all)
-    .forEach(p => STATE.selectedPlayers.add(p.nr));
+  _applyFilter(_allPlayers()).forEach(({ ref, nr }) => STATE.selectedPlayers.add(`${ref}:${nr}`));
   updatePlayerListItems();
   refreshMainView();
 }
@@ -894,10 +1224,10 @@ function switchTab(name) {
   document.getElementById(`panel-${name}`).classList.add('active');
 }
 function getSelectedPlayers() {
-  if (!STATE.data || !STATE.selectedPlayers.size) return [];
-  return Object.values(STATE.data.players)
-    .filter(p => STATE.selectedPlayers.has(p.nr))
-    .sort((a,b) => a.name.localeCompare(b.name));
+  if (!STATE.selectedPlayers.size) return [];
+  return _allPlayers()
+    .filter(({ ref, nr }) => STATE.selectedPlayers.has(`${ref}:${nr}`))
+    .sort((a, b) => a.player.name.localeCompare(b.player.name));
 }
 
 // ============================================================
@@ -906,7 +1236,6 @@ function getSelectedPlayers() {
 function setLoading(v) {
   document.getElementById('spinner').style.display = v ? 'block' : 'none';
   document.getElementById('loadBtn').disabled = v;
-  document.getElementById('refreshBtn').disabled = v;
 }
 function showError(msg) {
   const el = document.getElementById('errorMsg');
@@ -917,7 +1246,7 @@ function clearError() {
 }
 
 document.getElementById('refInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') loadTournament();
+  if (e.key === 'Enter') addTournament();
 });
 </script>
 </body>
