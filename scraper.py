@@ -10,6 +10,7 @@ HTML class conventions on FFE pages:
   papi_liste_f/c  — data rows for player list / pairings
 """
 import re
+import unicodedata
 import requests
 from bs4 import BeautifulSoup, NavigableString
 
@@ -142,7 +143,7 @@ def parse_classement(soup):
         return standings
 
     h_cells = header.find_all('td', recursive=False)
-    h_texts = [c.get_text(strip=True).lower() for c in h_cells]
+    h_texts = [_ascii(c.get_text(strip=True)) for c in h_cells]
 
     def _col(*kws):
         for kw in kws:
@@ -386,9 +387,10 @@ def parse_round_pairings(soup):
     if not header:
         return pairings
 
-    # Detect column indices from header labels
+    # Detect column indices from header labels.
+    # Use accent-stripped lowercase to handle "Résultat", "Éch", etc.
     h_cells = header.find_all('td', recursive=False)
-    h_texts = [c.get_text(strip=True).lower() for c in h_cells]
+    h_texts = [_ascii(c.get_text(strip=True)) for c in h_cells]
 
     def _find(keywords):
         for kw in keywords:
@@ -749,6 +751,13 @@ def scrape_tournament(ref):
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def _ascii(s):
+    """Lowercase + strip accents: 'Résultat' → 'resultat', 'Éch' → 'ech'."""
+    return ''.join(
+        c for c in unicodedata.normalize('NFD', s.lower())
+        if unicodedata.category(c) != 'Mn'
+    )
 
 def _first_direct_text(tag):
     """Return the first direct NavigableString of a BeautifulSoup tag."""
