@@ -240,6 +240,11 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
 .fiche-club { font-size:13px; color:var(--muted); }
 .fiche-pts  { font-size:18px; font-weight:700; }
 .fiche-pts-note { font-size:12px; color:var(--muted); font-weight:400; }
+.fiche-rankings { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+.rank-item { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius);
+  padding:8px 14px; display:flex; flex-direction:column; gap:2px; min-width:120px; }
+.rank-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+.rank-value { font-size:16px; font-weight:700; }
 .fiche-selector { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .fiche-selector label { font-size:12px; color:var(--muted); white-space:nowrap; }
 .fiche-selector select { background:var(--surface2); border:1px solid var(--border);
@@ -766,10 +771,7 @@ function buildDashboard() {
         <div class="sidebar-label">Légende</div>
         <div class="legend">
           ${['win','loss','draw','ongoing','upcoming','bye'].map(r =>
-            `<div class="legend-item">
-              <div class="legend-dot" style="background:${RESULT_COLOR[r]}"></div>
-              <span>${STATUS_LABEL[r]}</span>
-            </div>`).join('')}
+            `<div class="legend-item">${badge(r)}</div>`).join('')}
         </div>
       </div>
     </div>
@@ -921,8 +923,10 @@ function buildSummary() {
       ? p.rounds.find(r => r.round === focusR)
       : (p.rounds.find(r => r.result === 'ongoing') || p.rounds.find(r => r.result === 'upcoming'));
 
+    const rdLabel = r => `<span style="font-size:10px;font-weight:700;color:var(--muted);margin-right:2px">Rd${r.round}</span>`;
+
     const lastCell = lastRd
-      ? `${badge(lastRd.result)}<br><span style="font-size:11px;color:var(--muted)">${esc(lastRd.opponent_name||'')}</span>`
+      ? `${rdLabel(lastRd)}${badge(lastRd.result)}<br><span style="font-size:11px;color:var(--muted)">${esc(lastRd.opponent_name||'')}</span>`
       : `<span class="badge badge-upcoming">—</span>`;
 
     let focusCell = '—';
@@ -931,7 +935,7 @@ function buildSummary() {
       const sc    = rdIdx >= 0 ? scores[rdIdx] : null;
       const oppSc = opponentScoreBefore(focusRd.opponent_name, focusRd.round, ref);
       focusCell = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-        ${badge(focusRd.result)} ${colorChip(focusRd.color)}
+        ${rdLabel(focusRd)}${badge(focusRd.result)} ${colorChip(focusRd.color)}
         <span><strong>${esc(focusRd.opponent_name||'—')}</strong>
           ${focusRd.opponent_elo ? `<span style="color:var(--muted)">(${focusRd.opponent_elo})</span>` : ''}
         </span>
@@ -1045,7 +1049,7 @@ function matrixCell(rd, sc) {
   const rc   = RESULT_COLOR[rd.result] || 'var(--muted)';
   const { surname, firstname } = splitName(rd.opponent_name);
   const brd  = rd.board ? `Éch.${rd.board}` : '';
-  const eloTxt = rd.opponent_elo ? `Elo ${rd.opponent_elo}` : '';
+  const eloTxt = rd.opponent_name ? `${rd.opponent_elo || '—'}` : '';
   const meta = [eloTxt, brd].filter(Boolean).join(' · ');
 
   const scBadge = (sc && !['upcoming','ongoing','unknown'].includes(rd.result))
@@ -1060,9 +1064,14 @@ function matrixCell(rd, sc) {
 
   if (rd.result === 'upcoming') {
     if (!rd.opponent_name)
-      return `<div class="mc-inner"><span style="color:var(--muted);font-size:11px">—</span></div>`;
+      return `<div class="mc-inner">
+        <span class="mc-result" style="color:${rc}">${STATUS_SYM['upcoming']}</span>
+      </div>`;
     return `<div class="mc-inner">
-      <div class="mc-top">${col}${nameBlock}</div>
+      <div class="mc-top">
+        <span class="mc-result" style="color:${rc}">${STATUS_SYM['upcoming']}</span>
+        ${col}${nameBlock}
+      </div>
       ${clubLine}
       ${meta ? `<div class="mc-meta">${meta}</div>` : ''}
     </div>`;
@@ -1127,6 +1136,32 @@ function renderFiche() {
   const complete = isTournamentComplete(p, ref);
   const played   = p.rounds.filter(r => !['upcoming','unknown'].includes(r.result)).length;
 
+  // ── Rankings (from official classement Pl column)
+  let rankHtml = '';
+  const allP = Object.values(tdata.players);
+  if (tdata.tournament.status !== 'not_started' && allP.length > 0
+      && allP.some(x => x.rank != null)) {
+    // Sort by official rank (Pl). Players without rank fall to the end.
+    const byRank = [...allP].sort((a, b) =>
+      (a.rank ?? 9999) - (b.rank ?? 9999));
+    const absRank = p.rank ?? (byRank.findIndex(x => String(x.nr) === String(nr)) + 1);
+
+    // Category rank: filter byRank to same cat → position within that slice
+    const samecat  = p.cat  ? byRank.filter(x => x.cat  === p.cat)  : [];
+    const sameclub = p.club ? byRank.filter(x => x.club === p.club) : [];
+    const catRank  = samecat.findIndex( x => String(x.nr) === String(nr)) + 1;
+    const clubRank = sameclub.findIndex(x => String(x.nr) === String(nr)) + 1;
+
+    const ri = (label, val, total) =>
+      `<div class="rank-item"><span class="rank-label">${label}</span>`
+      + `<span class="rank-value">${val}<span style="font-size:11px;font-weight:400;color:var(--muted)"> / ${total}</span></span></div>`;
+    rankHtml = `<div class="fiche-rankings">`
+      + ri('Classement général', absRank, byRank.length)
+      + (p.cat  && catRank  > 0 ? ri(esc(p.cat),  catRank,  samecat.length)  : '')
+      + (p.club && clubRank > 0 ? ri('Club',       clubRank, sameclub.length) : '')
+      + `</div>`;
+  }
+
   const rows = p.rounds.map((rd, idx) => {
     const sc     = scores[idx];
     const brd    = rd.board ? `Éch. ${rd.board}` : '—';
@@ -1168,6 +1203,7 @@ function renderFiche() {
         <span class="fiche-pts-note">(${ptsNote})</span>
       </span>
     </div>
+    ${rankHtml}
     <div class="tbl-wrap"><table>
       <thead><tr>
         <th>Ronde</th>

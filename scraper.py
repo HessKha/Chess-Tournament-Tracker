@@ -126,6 +126,68 @@ def get_tournament_info(grid_soup, ref):
 
 
 # ---------------------------------------------------------------------------
+# Standings / classement  (Action=Cl)
+# Detects column positions from the header row; the key column is "Pl" (rank).
+# ---------------------------------------------------------------------------
+
+def parse_classement(soup):
+    """
+    Parse the standings page (Action=Cl).
+    Returns {name_norm: {'rank': int, 'cat': str, 'club': str}}.
+    'rank' is the official Pl value — tiebreaks already resolved by FFE.
+    """
+    standings = {}
+    header = soup.find('tr', class_='papi_liste_t')
+    if not header:
+        return standings
+
+    h_cells = header.find_all('td', recursive=False)
+    h_texts = [c.get_text(strip=True).lower() for c in h_cells]
+
+    def _col(*kws):
+        for kw in kws:
+            for i, t in enumerate(h_texts):
+                if t == kw or t.startswith(kw):
+                    return i
+        return None
+
+    pl_col   = _col('pl')
+    nom_col  = _col('nom')
+    cat_col  = _col('cat')
+    club_col = _col('club')
+
+    # Abort if we cannot identify the two mandatory columns
+    if pl_col is None or nom_col is None:
+        return standings
+
+    for cls in ('papi_liste_f', 'papi_liste_c'):
+        for row in soup.find_all('tr', class_=cls):
+            cells = row.find_all('td', recursive=False)
+            n = len(cells)
+            if pl_col >= n or nom_col >= n:
+                continue
+            pl_txt = cells[pl_col].get_text(strip=True)
+            if not pl_txt.isdigit():
+                continue
+            rank = int(pl_txt)
+            # Name may be wrapped in a papi_joueur_box > b
+            nom_cell = cells[nom_col]
+            box = nom_cell.find('div', class_='papi_joueur_box')
+            if box:
+                b = box.find('b')
+                name = b.get_text(strip=True) if b else nom_cell.get_text(strip=True)
+            else:
+                name = nom_cell.get_text(strip=True)
+            if not name:
+                continue
+            cat  = cells[cat_col].get_text(strip=True)  if cat_col  is not None and cat_col  < n else ''
+            club = cells[club_col].get_text(strip=True) if club_col is not None and club_col < n else ''
+            standings[_norm(name)] = {'rank': rank, 'cat': cat, 'club': club}
+
+    return standings
+
+
+# ---------------------------------------------------------------------------
 # Players list  (Action=Ls)
 # Columns: Nr(0), sex(1), Nom(2), Elo(3), Cat(4), Fede(5), Ligue(6), Club(7)
 # ---------------------------------------------------------------------------
@@ -150,7 +212,8 @@ def parse_players_list(soup):
             elo_raw = cells[3].get_text(strip=True) if len(cells) > 3 else ''
             elo = _parse_int(elo_raw)
             club = cells[7].get_text(strip=True) if len(cells) > 7 else ''
-            players[nr] = {'nr': nr, 'name': name, 'elo': elo, 'elo_raw': elo_raw, 'club': club}
+            cat  = cells[4].get_text(strip=True) if len(cells) > 4 else ''
+            players[nr] = {'nr': nr, 'name': name, 'elo': elo, 'elo_raw': elo_raw, 'club': club, 'cat': cat}
 
     return players
 
@@ -254,7 +317,7 @@ def parse_grid(soup, players):
 
             rounds.append(parsed)
 
-        grid[key] = {'nr': nr, 'name': name, 'elo': elo, 'pts': pts, 'rounds': rounds}
+        grid[key] = {'nr': nr, 'name': name, 'elo': elo, 'pts': pts, 'rounds': rounds, 'rank': rank}
 
     return grid, num_rounds
 
@@ -313,26 +376,62 @@ def parse_round_pairings(soup):
     """
     Parse one round's pairings page.
     Returns {(white_name_norm, black_name_norm): {board, result_raw, white_elo, black_elo}}.
+
+    Column positions are detected from the header row to handle FFE page variants:
+      Standard  : Ech(0), Pts(1), Blancs(2), Elo(3), Res(4), Noirs(5), Elo(6), Pts(7)
+      Compact   : Ech(0), Blancs(1), Elo(2), Res(3), Noirs(4), Elo(5)
     """
     pairings = {}
     header = soup.find('tr', class_='papi_liste_t')
     if not header:
         return pairings
 
+    # Detect column indices from header labels
+    h_cells = header.find_all('td', recursive=False)
+    h_texts = [c.get_text(strip=True).lower() for c in h_cells]
+
+    def _find(keywords):
+        for kw in keywords:
+            for i, t in enumerate(h_texts):
+                if kw in t:
+                    return i
+        return None
+
+    white_col = _find(['blanc'])
+    black_col = _find(['noir'])
+    elo_cols  = [i for i, t in enumerate(h_texts) if 'elo' in t]
+    white_elo_col = elo_cols[0] if len(elo_cols) > 0 else None
+    black_elo_col = elo_cols[1] if len(elo_cols) > 1 else None
+    res_col   = _find(['res'])
+
+    # Fallback to fixed positions if header detection fails
+    if white_col is None or black_col is None:
+        white_col, white_elo_col, res_col, black_col, black_elo_col = 2, 3, 4, 5, 6
+    else:
+        # If elo columns were not found via header label, assume they immediately
+        # follow the player-name columns (true for all known FFE page layouts).
+        if white_elo_col is None:
+            white_elo_col = white_col + 1
+        if black_elo_col is None:
+            black_elo_col = black_col + 1
+
     for cls in ('papi_liste_f', 'papi_liste_c'):
         for row in soup.find_all('tr', class_=cls):
             cells = row.find_all('td', recursive=False)
-            if len(cells) < 6:
+            n = len(cells)
+            if n < 4:
                 continue
             board_txt = cells[0].get_text(strip=True)
             if not board_txt.isdigit():
                 continue
-            board     = int(board_txt)
-            white     = cells[2].get_text(strip=True)
-            white_elo = _parse_int(cells[3].get_text(strip=True))
-            result    = cells[4].get_text(strip=True)
-            black     = cells[5].get_text(strip=True)
-            black_elo = _parse_int(cells[6].get_text(strip=True)) if len(cells) > 6 else 0
+            board = int(board_txt)
+            white = cells[white_col].get_text(strip=True) if white_col < n else ''
+            black = cells[black_col].get_text(strip=True) if black_col < n else ''
+            if not white or not black:
+                continue
+            white_elo = _parse_int(cells[white_elo_col].get_text(strip=True)) if white_elo_col and white_elo_col < n else 0
+            black_elo = _parse_int(cells[black_elo_col].get_text(strip=True)) if black_elo_col and black_elo_col < n else 0
+            result    = cells[res_col].get_text(strip=True) if res_col and res_col < n else ''
 
             key = (_norm(white), _norm(black))
             pairings[key] = {
@@ -342,6 +441,48 @@ def parse_round_pairings(soup):
             }
 
     return pairings
+
+
+# ---------------------------------------------------------------------------
+# Helpers — result parsing from pairings page
+# ---------------------------------------------------------------------------
+
+def _result_from_pairing(result_raw, is_white):
+    """
+    Determine a player's game result from the pairings-page result string.
+
+    FFE formats observed:
+        "1 - 0"   white wins         "0 - 1"   black wins
+        "½ - ½"   draw               "1 - F"   white wins (forfeit)
+        "F - 1"   black wins (forf.) ""  / "*"  not yet played
+
+    is_white : True if this player had the white pieces.
+    Returns  : 'win' | 'loss' | 'draw' | 'ongoing'
+    """
+    raw = str(result_raw).strip().replace('\xa0', '').replace(' ', '')
+    if not raw or raw in ('', '*', '*-*', '-', '–'):
+        return 'ongoing'      # paired but result not yet entered → in progress
+
+    # Normalise separators and half-point symbol
+    raw = raw.replace('–', '-').replace('½', '.5').replace(',', '.')
+    m = re.match(r'^([0-9.]+|F)[-]([0-9.]+|F)$', raw, re.IGNORECASE)
+    if not m:
+        return 'ongoing'
+
+    w_str, b_str = m.group(1).upper(), m.group(2).upper()
+    w_val = 0.0 if w_str == 'F' else _parse_score(w_str)
+    b_val = 0.0 if b_str == 'F' else _parse_score(b_str)
+
+    my_val  = w_val if is_white else b_val
+    opp_val = b_val if is_white else w_val
+
+    if my_val > opp_val:
+        return 'win'
+    if my_val < opp_val:
+        return 'loss'
+    if my_val == opp_val == 0.5:
+        return 'draw'
+    return 'ongoing'          # e.g. 0-0 or 1-1 (unusual; treat as in progress)
 
 
 # ---------------------------------------------------------------------------
@@ -358,14 +499,28 @@ def scrape_tournament(ref):
     fiche_name, fiche_meta = _extract_tournament_meta(_fiche_soup, ref)
 
     # Tournament not yet started: no results link exists on the FFE page.
-    # Return minimal data immediately to avoid HTTP 404 errors.
+    # Still try to load the player list (pre-registration is often published).
     if not has_results_link:
+        pre_players = {}
+        try:
+            pre_players = parse_players_list(
+                get_page(f"{BASE_URL}/Resultats.aspx?URL={path}&Action=Ls")
+            )
+        except Exception:
+            pass
         return {
             'tournament': {
                 'ref': str(ref), 'name': fiche_name, 'rounds': 0,
                 'status': 'not_started', **fiche_meta,
             },
-            'players': {},
+            'players': {
+                str(p['nr']): {
+                    'nr': p['nr'], 'name': p['name'], 'elo': p['elo'],
+                    'pts': 0, 'club': p.get('club', ''),
+                    'cat': p.get('cat', ''), 'rank': None, 'rounds': [],
+                }
+                for p in pre_players.values()
+            },
             'num_rounds': 0,
         }
 
@@ -384,14 +539,62 @@ def scrape_tournament(ref):
     if num_rounds > info.get('rounds', 0):
         info['rounds'] = num_rounds
 
-    # Round pairings (board numbers)
+    # Round pairings — always fetch at least round 1 to detect pre-game pairings.
+    rounds_to_fetch = max(num_rounds, 1)
     round_pairings = {}
-    for rnd in range(1, num_rounds + 1):
+    for rnd in range(1, rounds_to_fetch + 1):
         try:
             rp = parse_round_pairings(get_page(f"{base}&Action={rnd:02d}"))
             round_pairings[rnd] = rp
         except Exception:
             round_pairings[rnd] = {}
+
+    # Probe additional rounds beyond what the grid reported.
+    # The grid may lag behind: a new round's pairings can be published before
+    # any results appear in the crosstable. We keep probing as long as the
+    # previous round returned non-empty pairings (greedy, stops at first empty).
+    probe = rounds_to_fetch + 1
+    while round_pairings.get(probe - 1):   # previous round had pairings
+        try:
+            rp = parse_round_pairings(get_page(f"{base}&Action={probe:02d}"))
+            if not rp:
+                break
+            round_pairings[probe] = rp
+            probe += 1
+        except Exception:
+            break
+
+    # Reconcile num_rounds with the actual pairing data found
+    if round_pairings:
+        top = max(round_pairings.keys())
+        if top > num_rounds:
+            num_rounds = top
+            info['rounds'] = top
+
+    # If the grid is empty but the player list is populated, build skeleton entries
+    # from Action=Ls — the authoritative source for player names.
+    if not grid and players:
+        for nr, pl in players.items():
+            grid[nr] = {
+                'nr': nr, 'name': pl['name'],
+                'elo': pl.get('elo', 0), 'pts': 0, 'rank': None,
+                'club': pl.get('club', ''), 'cat': pl.get('cat', ''),
+                'rounds': [],
+            }
+
+    # Ensure every player has a round entry for each known round.
+    # This covers both skeleton players (all rounds missing) and grid players
+    # where a new round has been paired but not yet reflected in the crosstable.
+    for pdata in grid.values():
+        existing = {rd['round'] for rd in pdata['rounds']}
+        for rnd_num in range(1, num_rounds + 1):
+            if rnd_num not in existing:
+                pdata['rounds'].append({
+                    'round': rnd_num, 'result': 'upcoming',
+                    'opponent_nr': None, 'opponent_name': '',
+                    'opponent_elo': 0, 'color': None,
+                    'board': None, 'raw': '',
+                })
 
     # Add board numbers via pairings cross-reference (opponent names already resolved)
     for pdata in grid.values():
@@ -415,6 +618,32 @@ def scrape_tournament(ref):
                 if not rd.get('opponent_elo'):
                     rd['opponent_elo'] = p['black_elo'] if color == 'Blanc' else p['white_elo']
 
+    # Backfill opponent info for 'upcoming' cells that lack it (grid showed empty
+    # cells while pairings page already has the data for that round).
+    for pdata in grid.values():
+        pname_norm = _norm(pdata['name'])
+        for rd in pdata['rounds']:
+            if rd['result'] != 'upcoming' or rd.get('opponent_name'):
+                continue
+            pairing_map = round_pairings.get(rd['round'], {})
+            for (w, b), pairing in pairing_map.items():
+                if w == pname_norm:
+                    rd['opponent_name'] = pairing['black']
+                    rd['opponent_elo']  = pairing['black_elo']
+                    rd['color']         = 'Blanc'
+                    rd['board']         = pairing['board']
+                    rd['result']        = _result_from_pairing(
+                                             pairing.get('result_raw', ''), True)
+                    break
+                elif b == pname_norm:
+                    rd['opponent_name'] = pairing['white']
+                    rd['opponent_elo']  = pairing['white_elo']
+                    rd['color']         = 'Noir'
+                    rd['board']         = pairing['board']
+                    rd['result']        = _result_from_pairing(
+                                             pairing.get('result_raw', ''), False)
+                    break
+
     # Merge club info into each player's grid entry.
     # Try key-based lookup first (works when grid key == player list number),
     # then fall back to the stored nr field inside pdata.
@@ -425,6 +654,23 @@ def scrape_tournament(ref):
         )
         if lookup_key is not None:
             pdata.setdefault('club', players[lookup_key].get('club', ''))
+            pdata.setdefault('cat',  players[lookup_key].get('cat',  ''))
+
+    # Merge official standings (Pl rank, cat, club) from Action=Cl.
+    # This overwrites rank/cat/club with the FFE-published values, where tiebreaks
+    # are already resolved, giving a correct per-category and per-club rank in the UI.
+    try:
+        classement = parse_classement(get_page(f"{base}&Action=Cl"))
+        for pdata in grid.values():
+            entry = classement.get(_norm(pdata['name']))
+            if entry:
+                pdata['rank'] = entry['rank']
+                if entry.get('cat'):
+                    pdata['cat'] = entry['cat']
+                if entry.get('club'):
+                    pdata.setdefault('club', entry['club'])
+    except Exception:
+        pass  # classement not yet available (early rounds, not-started)
 
     # Build name→club from the player list (authoritative source).
     # rd['opponent_name'] is resolved from the grid's rank_to_info, which uses
@@ -455,7 +701,12 @@ def scrape_tournament(ref):
         rd['result'] in non_upcoming
         for p in all_players for rd in p['rounds'] if rd['round'] == num_rounds
     )
-    if num_rounds == 0 or not all_players or not any_played:
+    # Tournament is considered started once round 1 pairings are published,
+    # even if no game has been played yet.
+    round_1_paired = bool(round_pairings.get(1))
+    has_activity = any_played or round_1_paired
+
+    if not has_activity:
         status = 'not_started'
     elif any_ongoing:
         status = 'ongoing'
@@ -479,6 +730,8 @@ def scrape_tournament(ref):
                 'elo': data['elo'],
                 'pts': data.get('pts', 0),
                 'club': data.get('club', ''),
+                'cat':  data.get('cat',  ''),
+                'rank': data.get('rank'),
                 'rounds': data['rounds'],
             }
             for nr, data in grid.items()
