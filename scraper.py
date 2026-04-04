@@ -453,10 +453,11 @@ def _result_from_pairing(result_raw, is_white):
     """
     Determine a player's game result from the pairings-page result string.
 
-    FFE formats observed:
+    FFE / Papi formats observed:
         "1 - 0"   white wins         "0 - 1"   black wins
-        "½ - ½"   draw               "1 - F"   white wins (forfeit)
-        "F - 1"   black wins (forf.) ""  / "*"  not yet played
+        "½ - ½"   draw               "X - X"   draw (Papi's half-point notation)
+        "1 - F"   white wins (forf.) "F - 1"   black wins (forfeit)
+        ""  / "*"  not yet played / ongoing
 
     is_white : True if this player had the white pieces.
     Returns  : 'win' | 'loss' | 'draw' | 'ongoing'
@@ -465,8 +466,14 @@ def _result_from_pairing(result_raw, is_white):
     if not raw or raw in ('', '*', '*-*', '-', '–'):
         return 'ongoing'      # paired but result not yet entered → in progress
 
-    # Normalise separators and half-point symbol
-    raw = raw.replace('–', '-').replace('½', '.5').replace(',', '.')
+    # Normalise separators and half-point symbols.
+    # "X" is Papi software's notation for ½ (draw); replace before regex.
+    raw = (raw.replace('–', '-')
+              .replace('½', '.5')
+              .replace(',', '.')
+              .replace('X', '0.5')
+              .replace('x', '0.5'))
+
     m = re.match(r'^([0-9.]+|F)[-]([0-9.]+|F)$', raw, re.IGNORECASE)
     if not m:
         return 'ongoing'
@@ -626,12 +633,19 @@ def scrape_tournament(ref):
                 if not rd.get('opponent_elo'):
                     rd['opponent_elo'] = p['black_elo'] if color == 'Blanc' else p['white_elo']
 
-    # Backfill opponent info for 'upcoming' cells that lack it (grid showed empty
-    # cells while pairings page already has the data for that round).
+    # Backfill / update rounds from pairings page.
+    # Covers two cases:
+    #   1. 'upcoming' cells: grid doesn't have this round yet, pairings already published.
+    #   2. 'ongoing' cells: grid shows the round as in-progress, but the pairings page
+    #      may already have the final result (grid lags after last result is entered).
     for pdata in grid.values():
         pname_norm = _norm(pdata['name'])
         for rd in pdata['rounds']:
-            if rd['result'] != 'upcoming' or rd.get('opponent_name'):
+            # Skip rounds that already have a definitive result from the grid.
+            if rd['result'] in ('win', 'loss', 'draw', 'bye'):
+                continue
+            # Skip 'upcoming' rounds that already have opponent info (already enriched).
+            if rd['result'] == 'upcoming' and rd.get('opponent_name'):
                 continue
             pairing_map = round_pairings.get(rd['round'], {})
             for (w, b), pairing in pairing_map.items():
