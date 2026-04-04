@@ -536,8 +536,10 @@ def scrape_tournament(ref):
     # Grid data
     grid, num_rounds = parse_grid(grid_soup, players)
 
-    if num_rounds > info.get('rounds', 0):
-        info['rounds'] = num_rounds
+    # Reconcile: use the higher of (grid column headers) and (grid title round#).
+    # The title ("après la ronde 2") is authoritative when the grid lags behind.
+    num_rounds = max(num_rounds, info.get('rounds', 0))
+    info['rounds'] = num_rounds
 
     # Round pairings — always fetch at least round 1 to detect pre-game pairings.
     rounds_to_fetch = max(num_rounds, 1)
@@ -549,24 +551,28 @@ def scrape_tournament(ref):
         except Exception:
             round_pairings[rnd] = {}
 
-    # Probe additional rounds beyond what the grid reported.
-    # The grid may lag behind: a new round's pairings can be published before
-    # any results appear in the crosstable. We keep probing as long as the
-    # previous round returned non-empty pairings (greedy, stops at first empty).
+    # Probe additional rounds beyond what the grid / title reported.
+    # The grid may lag: new pairings can be published before any result appears.
+    # We probe one round ahead as long as we keep finding non-empty pairing pages.
     probe = rounds_to_fetch + 1
-    while round_pairings.get(probe - 1):   # previous round had pairings
+    consecutive_empty = 0
+    while consecutive_empty < 2:          # allow one empty before stopping
         try:
             rp = parse_round_pairings(get_page(f"{base}&Action={probe:02d}"))
-            if not rp:
-                break
-            round_pairings[probe] = rp
-            probe += 1
+            if rp:
+                round_pairings[probe] = rp
+                probe += 1
+                consecutive_empty = 0
+            else:
+                consecutive_empty += 1
+                probe += 1
         except Exception:
             break
 
-    # Reconcile num_rounds with the actual pairing data found
-    if round_pairings:
-        top = max(round_pairings.keys())
+    # Reconcile num_rounds with non-empty pairing pages found
+    paired = [k for k, v in round_pairings.items() if v]
+    if paired:
+        top = max(paired)
         if top > num_rounds:
             num_rounds = top
             info['rounds'] = top
