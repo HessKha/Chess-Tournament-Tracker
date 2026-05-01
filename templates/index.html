@@ -40,7 +40,7 @@ body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:14px
 .header .sep { color:var(--border); font-size:20px; }
 
 /* Ref input */
-.ref-form { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+.ref-form { display:flex; gap:8px; align-items:center; flex-shrink:0; position:relative; }
 #refInput {
   background:var(--surface2); border:1px solid var(--border); color:var(--text);
   border-radius:var(--radius); padding:6px 10px; font-size:13px;
@@ -321,6 +321,184 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
   .matrix-cell { min-width:120px; }
   .summary-tournoi { display:none; }
 }
+
+/* ── NOTIFICATIONS PANEL ── */
+.notif-panel { display:flex; flex-direction:column; width:100%; overflow:hidden; }
+
+.notif-tabs { display:flex; border-bottom:1px solid var(--border);
+  background:var(--surface); flex-shrink:0; overflow-x:auto;
+  -webkit-overflow-scrolling:touch; padding:0 16px; }
+.notif-tab { padding:9px 16px; cursor:pointer; color:var(--muted); font-weight:500;
+  border-bottom:2px solid transparent; font-size:12px; white-space:nowrap; user-select:none; }
+.notif-tab.active { color:var(--text); border-bottom-color:var(--accent); }
+.notif-tab:hover:not(.active) { color:var(--text); }
+
+.notif-content { flex:1; overflow:auto; }
+.notif-section { display:none; padding:20px 24px; }
+.notif-section.active { display:block; }
+
+.notif-section-title { font-size:13px; font-weight:700; margin-bottom:16px;
+  color:var(--text); display:flex; align-items:center; gap:10px; }
+
+/* Forms */
+.notif-form { background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px; margin-bottom:16px;
+  display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+.notif-field { display:flex; flex-direction:column; gap:4px; }
+.notif-field label { font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--muted); }
+.notif-field input, .notif-field select, .notif-field textarea {
+  background:var(--surface2); border:1px solid var(--border); color:var(--text);
+  border-radius:var(--radius); padding:6px 10px; font-size:13px; outline:none;
+  min-width:180px; }
+.notif-field input:focus, .notif-field select:focus, .notif-field textarea:focus
+  { border-color:var(--accent); }
+.notif-field textarea { resize:vertical; min-height:60px; font-family:inherit; }
+.notif-field .field-hint { font-size:10px; color:var(--muted); }
+.notif-field-error { border-color:var(--loss) !important; }
+.notif-inline-error { font-size:11px; color:var(--loss); margin-top:2px; }
+
+/* Status message */
+.notif-status { font-size:12px; padding:6px 10px; border-radius:var(--radius);
+  margin-bottom:12px; display:none; }
+.notif-status.ok   { background:var(--win-bg); color:var(--win); display:block; }
+.notif-status.err  { background:var(--loss-bg); color:var(--loss); display:block; }
+.notif-status.info { background:var(--ongoing-bg); color:var(--ongoing); display:block; }
+
+/* Tables */
+.notif-tbl-wrap { overflow-x:auto; border:1px solid var(--border);
+  border-radius:var(--radius); margin-top:4px; }
+
+/* Chips for entries */
+.entry-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.entry-chip { display:inline-flex; align-items:center; gap:5px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:20px; padding:3px 10px 3px 12px; font-size:12px; }
+.entry-chip .chip-rm { background:none; border:none; color:var(--muted);
+  cursor:pointer; font-size:14px; padding:0; line-height:1; }
+.entry-chip .chip-rm:hover { color:var(--loss); }
+
+/* Mode radio tabs for subscriptions */
+.mode-tabs { display:flex; gap:0; border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden; margin-bottom:14px; width:fit-content; }
+.mode-tab { padding:7px 18px; cursor:pointer; font-size:12px; font-weight:600;
+  color:var(--muted); background:var(--surface2); user-select:none; transition:all .15s; }
+.mode-tab.active { color:var(--text); background:var(--accent-dim); }
+.mode-tab:first-child { border-right:1px solid var(--border); }
+
+/* Sub-section cards */
+.notif-card { background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+.notif-card-header { display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:10px; }
+.notif-card-title { font-size:13px; font-weight:700; }
+
+/* Channel badges */
+.chan-badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:10px;
+  font-weight:700; }
+.chan-badge.email { background:rgba(79,126,248,.2); color:#4f7ef8; }
+.chan-badge.whatsapp { background:rgba(34,197,94,.2); color:#22c55e; }
+
+/* Queue status */
+.qstatus-pending { color:var(--ongoing); }
+.qstatus-sent    { color:var(--win); }
+.qstatus-failed  { color:var(--loss); }
+.qstatus-skipped { color:var(--muted); }
+
+/* Flush result */
+.flush-result { padding:10px 14px; border-radius:var(--radius);
+  background:var(--surface); border:1px solid var(--border);
+  font-size:12px; margin-top:10px; display:none; }
+
+/* History sub-tabs */
+.hist-subtabs { display:flex; gap:8px; margin-bottom:14px; }
+.hist-subtab { padding:5px 14px; border-radius:20px; font-size:12px; font-weight:600;
+  cursor:pointer; background:var(--surface2); color:var(--muted);
+  border:1px solid var(--border); user-select:none; }
+.hist-subtab.active { background:var(--accent-dim); color:#fff; border-color:var(--accent); }
+
+@media (max-width:767px) {
+  .notif-section { padding:12px; }
+  .notif-form { padding:12px; }
+  .notif-field input, .notif-field select { min-width:140px; }
+}
+
+/* ── HISTORY DROPDOWN ── */
+.history-btn {
+  background:var(--surface2); border:1px solid var(--border); color:var(--muted);
+  border-radius:var(--radius); padding:5px 9px; font-size:14px; cursor:pointer;
+  line-height:1; flex-shrink:0; }
+.history-btn:hover { color:var(--text); border-color:var(--muted); }
+.history-btn.has-items { color:var(--accent); border-color:var(--accent-dim); }
+
+.history-dropdown {
+  position:absolute; top:calc(100% + 6px); left:0; z-index:200;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  min-width:310px; max-width:440px; width:max-content;
+  box-shadow:0 8px 28px rgba(0,0,0,.55); display:none; overflow:hidden; }
+.history-dropdown.open { display:block; }
+
+.history-hdr { display:flex; align-items:center; justify-content:space-between;
+  padding:7px 12px; border-bottom:1px solid var(--border);
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--muted); gap:8px; }
+
+.history-item { display:flex; align-items:center; gap:10px; padding:9px 12px;
+  cursor:pointer; border-bottom:1px solid rgba(46,51,80,.4); transition:background .1s; }
+.history-item:last-child { border-bottom:none; }
+.history-item:hover { background:var(--surface2); }
+.history-item-body { flex:1; min-width:0; }
+.history-ref-badge { font-size:11px; font-weight:700; color:var(--accent);
+  display:inline-block; margin-right:6px; }
+.history-loaded-dot { font-size:10px; color:var(--win); }
+.history-name { font-size:12px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.history-meta { font-size:10px; color:var(--muted); margin-top:1px; }
+.history-rm { background:none; border:none; color:var(--muted); cursor:pointer;
+  font-size:15px; padding:2px 4px; flex-shrink:0; line-height:1; }
+.history-rm:hover { color:var(--loss); }
+.history-empty { padding:18px 14px; text-align:center; color:var(--muted); font-size:12px; }
+
+/* ── RESTORE BANNER ── */
+.restore-banner { background:rgba(79,126,248,.07); border-bottom:1px solid var(--border);
+  padding:5px 24px; font-size:12px; color:var(--muted);
+  display:none; align-items:center; gap:8px; flex-shrink:0; }
+.restore-banner.visible { display:flex; }
+.restore-spinner { width:12px; height:12px; border:2px solid var(--border);
+  border-top-color:var(--accent); border-radius:50%;
+  animation:spin .7s linear infinite; flex-shrink:0; }
+
+@media (max-width:767px) {
+  .history-dropdown { min-width:0; width:calc(100vw - 24px); max-width:100%; left:0; }
+  .restore-banner { padding:5px 12px; }
+}
+
+/* ── Subscription player picker (replaces <select multiple>) ── */
+.notif-player-picker {
+  max-height:190px; overflow-y:auto;
+  border:1px solid var(--border); border-radius:var(--radius);
+  background:var(--surface2); min-width:260px;
+}
+.notif-player-row {
+  display:flex; align-items:center; gap:8px;
+  padding:5px 10px; cursor:pointer;
+  border-bottom:1px solid var(--border);
+  transition:background .1s; user-select:none;
+}
+.notif-player-row:last-child { border-bottom:none; }
+.notif-player-row:hover  { background:var(--surface); }
+.notif-player-row.nsel   { background:rgba(79,126,248,.12); }
+.notif-player-row input[type=checkbox] { flex-shrink:0; width:14px; height:14px; cursor:pointer; }
+
+/* ── Joueurs suivis table cell ── */
+.js-count-badge {
+  display:inline-block; background:var(--accent-dim); color:var(--accent);
+  border-radius:10px; padding:1px 8px; font-size:10px; font-weight:700; margin-bottom:3px;
+}
+.js-names-wrap {
+  font-size:11px; line-height:1.5; max-height:66px; overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,black 55%,transparent 100%);
+  mask-image:linear-gradient(180deg,black 55%,transparent 100%);
+}
 </style>
 </head>
 <body>
@@ -328,12 +506,16 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
 
   <!-- HEADER -->
   <div class="header">
-    <h1>♟ FFE Tournoi</h1>
+    <h1>♟ FFE Tournoi <span style="font-size:10px;font-weight:400;color:var(--muted);vertical-align:middle">v1.3</span></h1>
     <span class="sep">|</span>
     <div class="ref-form">
       <input id="refInput" type="text"
              placeholder="Numéro (70439) ou lien FFE…" />
+      <button class="history-btn" id="historyBtn"
+              onclick="toggleHistoryDropdown()" title="Historique des tournois">🕐</button>
       <button class="btn" id="loadBtn" onclick="addTournament()">Ajouter</button>
+      <!-- History dropdown (positioned relative to .ref-form) -->
+      <div class="history-dropdown" id="historyDropdown"></div>
     </div>
     <div class="spinner" id="spinner"></div>
     <div class="error-msg" id="errorMsg"></div>
@@ -354,11 +536,18 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
     </div>
   </div>
 
+  <!-- RESTORE BANNER -->
+  <div class="restore-banner" id="restoreBanner">
+    <div class="restore-spinner"></div>
+    <span id="restoreBannerText">Restauration de la session…</span>
+  </div>
+
   <!-- TABS -->
   <div class="tabs">
     <div class="tab active" id="tab-dashboard" onclick="switchTab('dashboard')">Dashboard multi-joueurs</div>
     <div class="tab" id="tab-fiche" onclick="switchTab('fiche')">Fiche joueur</div>
     <div class="tab" id="tab-tournois" onclick="switchTab('tournois')">Tournois</div>
+    <div class="tab" id="tab-notif" onclick="switchTab('notif');notifInit()">Notifications</div>
   </div>
 
   <!-- CONTENT -->
@@ -401,6 +590,321 @@ td.opp-col { background:var(--opp-dim) !important; border-left:1px solid rgba(90
         </div>
       </div>
     </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="tab-panel" id="panel-notif">
+      <div class="notif-panel">
+
+        <!-- Sub-tabs -->
+        <div class="notif-tabs">
+          <div class="notif-tab active" id="ntab-recipients" onclick="switchNotifTab('recipients')">Destinataires</div>
+          <div class="notif-tab" id="ntab-lists" onclick="switchNotifTab('lists')">Listes</div>
+          <div class="notif-tab" id="ntab-watchlists" onclick="switchNotifTab('watchlists')">Watchlists</div>
+          <div class="notif-tab" id="ntab-subscriptions" onclick="switchNotifTab('subscriptions')">Abonnements</div>
+          <div class="notif-tab" id="ntab-queue" onclick="switchNotifTab('queue')">File d'attente</div>
+          <div class="notif-tab" id="ntab-manual" onclick="switchNotifTab('manual')">Envoi manuel</div>
+        </div>
+
+        <div class="notif-content">
+
+          <!-- ① DESTINATAIRES -->
+          <div class="notif-section active" id="nsec-recipients">
+            <div class="notif-section-title">Destinataires
+              <button class="btn secondary" style="font-size:11px;padding:3px 10px"
+                      onclick="document.getElementById('recipientForm').style.display=document.getElementById('recipientForm').style.display==='none'?'flex':'none'">
+                + Ajouter
+              </button>
+            </div>
+            <div id="notif-status-recipients" class="notif-status"></div>
+            <!-- Add form -->
+            <div id="recipientForm" class="notif-form" style="display:none">
+              <div class="notif-field">
+                <label>Nom *</label>
+                <input id="rf-name" type="text" placeholder="Jean Dupont" />
+              </div>
+              <div class="notif-field">
+                <label>Email</label>
+                <input id="rf-email" type="email" placeholder="jean@exemple.fr" />
+              </div>
+              <div class="notif-field">
+                <label>WhatsApp (E.164)</label>
+                <input id="rf-wa" type="text" placeholder="+33612345678" />
+              </div>
+              <button class="btn" onclick="addRecipient()">Créer</button>
+              <button class="btn secondary" onclick="document.getElementById('recipientForm').style.display='none'">Annuler</button>
+            </div>
+            <!-- Edit form (hidden) -->
+            <div id="recipientEditForm" class="notif-form" style="display:none">
+              <input type="hidden" id="ref-id"/>
+              <div class="notif-field">
+                <label>Nom *</label>
+                <input id="ref-name" type="text" />
+              </div>
+              <div class="notif-field">
+                <label>Email</label>
+                <input id="ref-email" type="email" />
+              </div>
+              <div class="notif-field">
+                <label>WhatsApp (E.164)</label>
+                <input id="ref-wa" type="text" />
+              </div>
+              <button class="btn" onclick="saveRecipient()">Enregistrer</button>
+              <button class="btn secondary" onclick="document.getElementById('recipientEditForm').style.display='none'">Annuler</button>
+            </div>
+            <div class="notif-tbl-wrap">
+              <table id="recipientsTable">
+                <thead><tr>
+                  <th>Nom</th><th>Email</th><th>WhatsApp</th><th>Actif</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="recipientsTbody">
+                  <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">
+                    Chargement…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ② LISTES DE DIFFUSION -->
+          <div class="notif-section" id="nsec-lists">
+            <div class="notif-section-title">Listes de diffusion
+              <button class="btn secondary" style="font-size:11px;padding:3px 10px"
+                      onclick="document.getElementById('listForm').style.display=document.getElementById('listForm').style.display==='none'?'flex':'none'">
+                + Créer
+              </button>
+            </div>
+            <div id="notif-status-lists" class="notif-status"></div>
+            <div id="listForm" class="notif-form" style="display:none">
+              <div class="notif-field">
+                <label>Nom de la liste *</label>
+                <input id="lf-name" type="text" placeholder="Famille Korichi" />
+              </div>
+              <button class="btn" onclick="addList()">Créer</button>
+              <button class="btn secondary" onclick="document.getElementById('listForm').style.display='none'">Annuler</button>
+            </div>
+            <div id="listsContainer">
+              <div style="color:var(--muted);padding:20px;text-align:center">Chargement…</div>
+            </div>
+          </div>
+
+          <!-- ③ WATCHLISTS JOUEURS -->
+          <div class="notif-section" id="nsec-watchlists">
+            <div class="notif-section-title">Watchlists joueurs (cross-tournois)
+              <button class="btn secondary" style="font-size:11px;padding:3px 10px"
+                      onclick="document.getElementById('watchlistForm').style.display=document.getElementById('watchlistForm').style.display==='none'?'flex':'none'">
+                + Créer
+              </button>
+            </div>
+            <div id="notif-status-watchlists" class="notif-status"></div>
+            <div id="watchlistForm" class="notif-form" style="display:none">
+              <div class="notif-field">
+                <label>Nom de la watchlist *</label>
+                <input id="wlf-name" type="text" placeholder="Famille Korichi" />
+              </div>
+              <button class="btn" onclick="addWatchlist()">Créer</button>
+              <button class="btn secondary" onclick="document.getElementById('watchlistForm').style.display='none'">Annuler</button>
+            </div>
+            <div id="watchlistsContainer">
+              <div style="color:var(--muted);padding:20px;text-align:center">Chargement…</div>
+            </div>
+          </div>
+
+          <!-- ④ ABONNEMENTS -->
+          <div class="notif-section" id="nsec-subscriptions">
+            <div class="notif-section-title">Abonnements
+              <button class="btn secondary" style="font-size:11px;padding:3px 10px"
+                      onclick="toggleSubForm()">+ Ajouter</button>
+            </div>
+            <div id="notif-status-subscriptions" class="notif-status"></div>
+            <!-- New / Edit subscription form -->
+            <div id="subForm" style="display:none;margin-bottom:16px">
+              <div class="notif-card">
+                <!-- Title -->
+                <div class="notif-card-header" style="margin-bottom:12px">
+                  <span class="notif-card-title" id="subFormTitle">Nouvel abonnement</span>
+                </div>
+                <!-- Mode selector -->
+                <div style="margin-bottom:12px">
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px">Type de cible</div>
+                  <div class="mode-tabs">
+                    <div class="mode-tab active" id="submode-tournament" onclick="setSubMode('tournament')">Tournoi précis</div>
+                    <div class="mode-tab" id="submode-watchlist" onclick="setSubMode('watchlist')">Watchlist cross-tournois</div>
+                  </div>
+                </div>
+                <!-- Tournament mode -->
+                <div id="sub-tournament-fields" class="notif-form" style="margin-bottom:0;border:none;padding:0;background:none">
+                  <div class="notif-field">
+                    <label>Tournoi *</label>
+                    <select id="sf-ref">
+                      <option value="">— Sélectionner —</option>
+                    </select>
+                  </div>
+                  <div class="notif-field" style="flex-direction:column;align-items:stretch;gap:4px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <label style="margin:0">Joueurs ciblés</label>
+                      <span id="sf-players-count" style="font-size:11px;color:var(--muted);font-weight:400">
+                        Tous (aucune sélection)
+                      </span>
+                      <button class="btn secondary" style="font-size:11px;padding:1px 8px"
+                              onclick="_sfClearPlayers()">✕ Tout désélectionner</button>
+                    </div>
+                    <input id="sf-players-search" type="text"
+                           placeholder="Rechercher joueur, club…"
+                           oninput="_sfFilterPlayers()" autocomplete="off"
+                           style="background:var(--surface2);border:1px solid var(--border);
+                                  color:var(--text);border-radius:var(--radius);
+                                  padding:5px 9px;font-size:12px;outline:none">
+                    <div id="sf-players-list" class="notif-player-picker">
+                      <div style="padding:14px;color:var(--muted);text-align:center;font-size:12px">
+                        Sélectionnez un tournoi
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Watchlist mode -->
+                <div id="sub-watchlist-fields" class="notif-form" style="display:none;margin-bottom:0;border:none;padding:0;background:none">
+                  <div class="notif-field">
+                    <label>Watchlist *</label>
+                    <select id="sf-watchlist"><option value="">— Sélectionner —</option></select>
+                  </div>
+                </div>
+                <!-- Common fields -->
+                <div class="notif-form" style="margin-top:10px;margin-bottom:0;border:none;padding:0;background:none">
+                  <div class="notif-field">
+                    <label>Événement</label>
+                    <select id="sf-event">
+                      <option value="all">Tous</option>
+                      <option value="new_result">Nouveau résultat</option>
+                      <option value="new_pairings">Nouveaux appariements</option>
+                    </select>
+                  </div>
+                  <div class="notif-field">
+                    <label>Destinataire *</label>
+                    <select id="sf-recipient"><option value="">— Sélectionner —</option></select>
+                  </div>
+                  <div class="notif-field">
+                    <label>Ou liste</label>
+                    <select id="sf-list"><option value="">— ou une liste —</option></select>
+                  </div>
+                  <div class="notif-field">
+                    <label>Canaux</label>
+                    <select id="sf-channels">
+                      <option value="email,whatsapp">Email + WhatsApp</option>
+                      <option value="email">Email seul</option>
+                      <option value="whatsapp">WhatsApp seul</option>
+                    </select>
+                  </div>
+                  <div class="notif-field" style="align-items:center">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+                      <input type="checkbox" id="sf-active" checked style="width:14px;height:14px;cursor:pointer">
+                      Abonnement actif
+                    </label>
+                  </div>
+                  <button class="btn" id="subFormSubmitBtn" onclick="addSubscription()">Créer</button>
+                  <button class="btn secondary" onclick="toggleSubForm()">Annuler</button>
+                </div>
+              </div>
+            </div>
+            <!-- Subscriptions table -->
+            <div class="notif-tbl-wrap">
+              <table>
+                <thead><tr>
+                  <th>Cible</th><th>Joueurs suivis</th><th>Événement</th><th>Destinataire</th><th>Canaux</th><th>Actif</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="subscriptionsTbody">
+                  <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Chargement…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ⑤ FILE D'ATTENTE & HISTORIQUE -->
+          <div class="notif-section" id="nsec-queue">
+            <div class="hist-subtabs">
+              <div class="hist-subtab active" id="hstab-queue" onclick="switchHistTab('queue')">En attente / Échoués</div>
+              <div class="hist-subtab" id="hstab-history" onclick="switchHistTab('history')">Historique</div>
+            </div>
+
+            <!-- Queue sub-panel -->
+            <div id="hspanel-queue">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                <div class="notif-section-title" style="margin-bottom:0">File d'attente</div>
+                <button class="btn" onclick="flushQueue()">▶ Envoyer maintenant</button>
+                <button class="btn secondary" onclick="loadQueue()">↺ Rafraîchir</button>
+              </div>
+              <div id="notif-status-queue" class="notif-status"></div>
+              <div id="flushResult" class="flush-result"></div>
+              <div class="notif-tbl-wrap">
+                <table>
+                  <thead><tr>
+                    <th>ID</th><th>Canal</th><th>Tournoi</th><th>Joueur</th><th>Événement</th>
+                    <th>Statut</th><th>Tentatives</th><th>Prochain essai</th><th>Actions</th>
+                  </tr></thead>
+                  <tbody id="queueTbody">
+                    <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">Chargement…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- History sub-panel -->
+            <div id="hspanel-history" style="display:none">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                <div class="notif-section-title" style="margin-bottom:0">Historique des envois</div>
+                <button class="btn secondary" onclick="loadHistory()">↺ Rafraîchir</button>
+              </div>
+              <div class="notif-tbl-wrap">
+                <table>
+                  <thead><tr>
+                    <th>Date</th><th>Canal</th><th>Tournoi</th><th>Joueur</th>
+                    <th>Événement</th><th>Destinataire</th><th>Statut</th><th>Erreur</th>
+                  </tr></thead>
+                  <tbody id="historyTbody">
+                    <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">Chargement…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ⑥ ENVOI MANUEL -->
+          <div class="notif-section" id="nsec-manual">
+            <div class="notif-section-title">Envoi manuel (hors abonnements)</div>
+            <div id="notif-status-manual" class="notif-status"></div>
+            <div class="notif-form">
+              <div class="notif-field">
+                <label>Tournoi *</label>
+                <select id="mf-ref"><option value="">— Sélectionner —</option></select>
+              </div>
+              <div class="notif-field">
+                <label>Joueur *</label>
+                <select id="mf-player"><option value="">— Sélectionner —</option></select>
+              </div>
+              <div class="notif-field">
+                <label>Événement *</label>
+                <select id="mf-event">
+                  <option value="new_result">Nouveau résultat</option>
+                  <option value="new_pairings">Nouveaux appariements</option>
+                </select>
+              </div>
+              <div class="notif-field">
+                <label>Destinataires *</label>
+                <select id="mf-recipients" multiple size="4" style="min-width:200px"></select>
+              </div>
+              <div class="notif-field">
+                <label>Canaux</label>
+                <select id="mf-channels">
+                  <option value="email,whatsapp">Email + WhatsApp</option>
+                  <option value="email">Email seul</option>
+                  <option value="whatsapp">WhatsApp seul</option>
+                </select>
+              </div>
+              <button class="btn" onclick="sendManual()">Envoyer</button>
+            </div>
+          </div>
+
+        </div><!-- /notif-content -->
+      </div><!-- /notif-panel -->
+    </div><!-- /panel-notif -->
 
   </div>
 </div>
@@ -506,6 +1010,46 @@ function isTournamentComplete(player, ref) {
     player.rounds.every(rd => !['upcoming','ongoing','unknown'].includes(rd.result));
 }
 
+// A round is "complete" when: at least one player has a terminal result for it
+// AND no player has 'ongoing' for it.
+// Players with 'upcoming' (withdrew / unmatched) are intentionally ignored so they
+// don't falsely block completion of rounds that are clearly finished.
+function isRoundComplete(roundNum) {
+  let hasTerminal = false;
+  for (const [, tdata] of Object.entries(STATE.tournaments)) {
+    if (roundNum > tdata.num_rounds) continue;
+    for (const p of Object.values(tdata.players)) {
+      const rd = p.rounds.find(r => r.round === roundNum);
+      if (!rd) continue;
+      if (rd.result === 'ongoing') return false;   // still playing → not complete
+      if (['win','loss','draw','bye'].includes(rd.result)) hasTerminal = true;
+    }
+  }
+  return hasTerminal;
+}
+
+// True when at least one player in any tournament has an ongoing game this round.
+function isRoundOngoing(roundNum) {
+  for (const [, tdata] of Object.entries(STATE.tournaments)) {
+    if (Object.values(tdata.players).some(p => {
+      const rd = p.rounds.find(r => r.round === roundNum);
+      return rd && rd.result === 'ongoing';
+    })) return true;
+  }
+  return false;
+}
+
+// Score computed from terminal rounds only (exclude 'ongoing' — not awarded yet).
+// Returns { score, playedCount, hasOngoing }
+function playerScoreInfo(p) {
+  const TERMINAL = new Set(['win','loss','draw','bye']);
+  const doneRds = p.rounds.filter(r => TERMINAL.has(r.result));
+  const hasOngoing = p.rounds.some(r => r.result === 'ongoing');
+  const score = doneRds.reduce((s, r) =>
+    s + (r.result === 'win' || r.result === 'bye' ? 1 : r.result === 'draw' ? 0.5 : 0), 0);
+  return { score, playedCount: doneRds.length, hasOngoing };
+}
+
 // ============================================================
 // REF PARSING
 // ============================================================
@@ -538,12 +1082,14 @@ async function _fetchTournament(ref, forceRefresh) {
     const data = await resp.json();
     if (data.error) throw new Error(data.error);
     STATE.tournaments[ref] = data;
+    _saveHistory(ref, data.tournament?.name || ref);
     _setLastRefresh();
     renderTournamentBadges();
     buildDashboard();
     buildFicheSelector();
     buildTournoisPanel();
     setAutoRefresh(STATE.autoRefresh);
+    _saveSession();
   } catch(e) {
     showError(e.message || 'Erreur lors du chargement');
   } finally {
@@ -570,6 +1116,7 @@ function removeTournament(ref) {
     renderFiche();
   }
   setAutoRefresh(STATE.autoRefresh);
+  _saveSession();
 }
 
 async function refreshAllTournaments() {
@@ -646,12 +1193,11 @@ function setAutoRefresh(ms) {
   const hasData = Object.keys(STATE.tournaments).length > 0;
   const btn = document.getElementById('refreshAllBtn');
 
-  if (!ms) {
-    if (btn) btn.style.display = hasData ? '' : 'none';
-    return;
-  }
+  // Refresh button always visible when data is loaded, whatever the mode
+  if (btn) btn.style.display = hasData ? '' : 'none';
 
-  if (btn) btn.style.display = 'none';
+  if (!ms) return;   // manual mode: nothing more to do
+
   const fire = () => {
     if (!Object.keys(STATE.tournaments).length) return;
     refreshAllTournaments();
@@ -660,6 +1206,7 @@ function setAutoRefresh(ms) {
   STATE._countdownTarget = new Date(Date.now() + ms);
   STATE.autoRefreshTimer = setInterval(fire, ms);
   _startCountdownTicker();
+  _saveSession();
 }
 
 function _startCountdownTicker() {
@@ -732,8 +1279,10 @@ function _allPlayers() {
   const items = [];
   for (const [ref, tdata] of Object.entries(STATE.tournaments)) {
     const tName = shortTournamentName(ref);
-    for (const player of Object.values(tdata.players)) {
-      items.push({ ref, nr: player.nr, player, tournamentName: tName });
+    // Use the dict key (always a unique string) as `nr` — NOT player.nr which can be
+    // null for players unmatched in the FFE list, causing key collisions.
+    for (const [key, player] of Object.entries(tdata.players)) {
+      items.push({ ref, nr: key, player, tournamentName: tName });
     }
   }
   return items;
@@ -789,9 +1338,15 @@ function updateRoundPills() {
     .reduce((m, t) => Math.max(m, t.num_rounds || 0), 0);
   let html = `<div class="pill ${STATE.focusRound===null?'active':''}"
     onclick="setFocusRound(null)">Toutes</div>`;
-  for (let i = 1; i <= maxRound; i++)
+  for (let i = 1; i <= maxRound; i++) {
+    const done    = isRoundComplete(i);
+    const ongoing = !done && isRoundOngoing(i);
+    const icon = done    ? ` <span style="color:var(--win);font-size:9px;vertical-align:1px">✓</span>`
+               : ongoing ? ` <span style="color:var(--ongoing);font-size:9px;vertical-align:1px">●</span>`
+               : '';
     html += `<div class="pill ${STATE.focusRound===i?'active':''}"
-      onclick="setFocusRound(${i})">Rd${i}</div>`;
+      onclick="setFocusRound(${i})">Rd${i}${icon}</div>`;
+  }
   el.innerHTML = html;
 }
 
@@ -825,25 +1380,56 @@ function buildTournoisPanel() {
     return;
   }
   const STATUS_FR = { finished:'Terminé', ongoing:'En cours', not_started:'Pas encore commencé' };
+  const ffeBase = 'https://www.echecs.asso.fr';
   el.innerHTML = refs.map(ref => {
-    const td = STATE.tournaments[ref];
-    const t  = td.tournament;
-    const nP = Object.keys(td.players).length;
+    const td  = STATE.tournaments[ref];
+    const t   = td.tournament;
+    const nP  = Object.keys(td.players).length;
     const cls = t.status || 'not_started';
+
+    // Build round status summary (completed / ongoing / total)
+    const N = td.num_rounds || 0;
+    let roundsDone = 0, roundsOngoing = 0;
+    for (let i = 1; i <= N; i++) {
+      if (isRoundComplete(i)) roundsDone++;
+      else if (isRoundOngoing(i)) roundsOngoing++;
+    }
+    const rdStatus = N > 0
+      ? `${roundsDone}/${N} terminée${roundsDone>1?'s':''}${roundsOngoing>0?' · <span style="color:var(--ongoing)">'+roundsOngoing+' en cours</span>':''}`
+      : '—';
+
+    const ffe_info_url    = `${ffeBase}/FicheTournoi.aspx?Ref=${ref}`;
+    const ffe_results_url = `${ffeBase}/Resultats.aspx?Ref=${ref}`;
+
     const rows = [
-      t.dates   && ['Dates',     t.dates],
-      t.address && ['Lieu',      t.address],
-      t.cadence && ['Cadence',   t.cadence],
-      ['Rondes',    td.num_rounds || '—'],
-      ['Joueurs',   nP],
-      ['Référence', ref],
+      t.dates   && ['Dates',    t.dates],
+      t.address && ['Lieu',     t.address],
+      t.cadence && ['Cadence',  t.cadence],
+      ['Joueurs', nP],
     ].filter(Boolean);
+
     return `<div class="t-info-card">
       <div class="t-info-card-header">
         <span class="t-info-card-name">${esc(t.name || 'Tournoi ' + ref)}</span>
         <span class="t-status-badge ${cls}">${STATUS_FR[cls] || '—'}</span>
       </div>
       <div class="t-info-grid">
+        <div class="t-info-item">
+          <span class="t-info-label">Référence</span>
+          <span class="t-info-value" style="display:flex;align-items:center;gap:8px">
+            <strong>${esc(ref)}</strong>
+            <a href="${ffe_info_url}" target="_blank" rel="noopener"
+               style="font-size:11px;color:var(--accent);text-decoration:none"
+               title="Fiche tournoi FFE">Infos ↗</a>
+            <a href="${ffe_results_url}" target="_blank" rel="noopener"
+               style="font-size:11px;color:var(--accent);text-decoration:none"
+               title="Résultats FFE">Résultats ↗</a>
+          </span>
+        </div>
+        <div class="t-info-item">
+          <span class="t-info-label">Rondes</span>
+          <span class="t-info-value">${N || '—'} &nbsp;<span style="font-size:11px;color:var(--muted)">${rdStatus}</span></span>
+        </div>
         ${rows.map(([label, val]) => `
           <div class="t-info-item">
             <span class="t-info-label">${esc(label)}</span>
@@ -907,17 +1493,20 @@ function buildSummary() {
   const focusR = STATE.focusRound;
   const multiT = Object.keys(STATE.tournaments).length > 1;
 
-  const rows = selected.map(({ ref, player: p, tournamentName }) => {
+  const rows = selected.map(({ ref, nr, player: p, tournamentName }) => {
     const tdata    = STATE.tournaments[ref];
-    const played   = p.rounds.filter(r => !['upcoming','unknown'].includes(r.result));
-    const lastRd   = played[played.length - 1];
-    const scores   = runningScores(p.rounds);
     const complete = isTournamentComplete(p, ref);
+    const { score, playedCount, hasOngoing } = playerScoreInfo(p);
 
-    const ptsDisp = fmtScore(typeof p.pts === 'number' ? p.pts : 0);
-    const ptsNote = complete
-      ? `<span class="score-note">Final</span>`
-      : `<span class="score-note">Rd ${played.length}/${tdata.num_rounds}</span>`;
+    // Last non-upcoming, non-unknown round (may be 'ongoing' or terminal)
+    const lastRd = p.rounds.filter(r => !['upcoming','unknown'].includes(r.result)).slice(-1)[0];
+    const scores = runningScores(p.rounds);
+
+    const scoreColor = complete ? 'var(--win)' : hasOngoing ? 'var(--ongoing)' : 'var(--text)';
+    // Format: "2/3"  — both sides inherit .score-cell size (15px bold), /n in muted.
+    const ptsDisp = complete
+      ? `${fmtScore(score)}<span class="score-note">Final</span>`
+      : `${fmtScore(score)}<span style="color:var(--muted)">/${playedCount}</span>`;
 
     let focusRd = focusR
       ? p.rounds.find(r => r.round === focusR)
@@ -948,13 +1537,17 @@ function buildSummary() {
       </div>`;
     }
 
+    const nTot = Object.keys(tdata.players).length;
+    const rankDisp = p.rank != null
+      ? `<span style="font-weight:700">${p.rank}</span><span style="color:var(--muted)">/${nTot}</span>`
+      : `<span style="color:var(--muted)">—</span>`;
     return `<tr>
-      <td><span class="player-link" onclick="openFiche('${esc(ref)}',${p.nr})">${esc(p.name)}</span></td>
+      <td><span class="player-link" onclick="openFiche('${esc(ref)}','${nr}')">${esc(p.name)}</span></td>
+      <td style="text-align:center;white-space:nowrap;font-size:13px">${rankDisp}</td>
       <td class="summary-elo" style="color:var(--muted);font-size:12px">${p.elo||'—'}</td>
       <td style="font-size:12px;color:var(--muted)">${esc(p.club||'—')}</td>
       <td class="summary-tournoi" style="font-size:11px;color:var(--accent)">${esc(tournamentName)}</td>
-      <td class="score-cell" style="color:${complete?'var(--win)':'var(--text)'}">
-        ${ptsDisp}${ptsNote}</td>
+      <td class="score-cell" style="color:${scoreColor}">${ptsDisp}</td>
       <td>${lastCell}</td>
       <td>${focusCell}</td>
     </tr>`;
@@ -966,6 +1559,7 @@ function buildSummary() {
     <div class="tbl-wrap"><table>
       <thead><tr>
         <th>Joueur</th>
+        <th style="text-align:center">Clt</th>
         <th class="summary-elo">Elo</th>
         <th>Club</th>
         <th class="summary-tournoi">Tournoi</th>
@@ -987,9 +1581,15 @@ function buildMatrix() {
   const N = Object.values(STATE.tournaments)
     .reduce((m, t) => Math.max(m, t.num_rounds || 0), 0);
 
-  let hdrs = '<th>Joueur</th><th>Score</th>';
-  for (let i = 1; i <= N; i++)
-    hdrs += `<th class="${focusR===i?'focus-col':''}" style="min-width:140px">Rd${i}</th>`;
+  let hdrs = '<th>Joueur</th><th style="text-align:center">Clt</th><th>Score</th>';
+  for (let i = 1; i <= N; i++) {
+    const done    = isRoundComplete(i);
+    const ongoing = !done && isRoundOngoing(i);
+    const rdIcon  = done    ? ` <span style="color:var(--win);font-size:10px">✓</span>`
+                  : ongoing ? ` <span style="color:var(--ongoing);font-size:10px">●</span>`
+                  : '';
+    hdrs += `<th class="${focusR===i?'focus-col':''}" style="min-width:140px">Rd${i}${rdIcon}</th>`;
+  }
 
   let bodyRows = '';
   if (multiT) {
@@ -1000,12 +1600,12 @@ function buildMatrix() {
     }
     for (const [ref, items] of Object.entries(groups)) {
       bodyRows += `<tr class="matrix-group-header">
-        <td colspan="${N + 2}">${esc(shortTournamentName(ref))}</td>
+        <td colspan="${N + 3}">${esc(shortTournamentName(ref))}</td>
       </tr>`;
-      bodyRows += items.map(({ ref: r, player: p }) => _matrixRow(p, r, N, focusR)).join('');
+      bodyRows += items.map(({ ref: r, nr, player: p }) => _matrixRow(p, r, nr, N, focusR)).join('');
     }
   } else {
-    bodyRows = selected.map(({ ref, player: p }) => _matrixRow(p, ref, N, focusR)).join('');
+    bodyRows = selected.map(({ ref, nr, player: p }) => _matrixRow(p, ref, nr, N, focusR)).join('');
   }
 
   return `<div>
@@ -1017,19 +1617,27 @@ function buildMatrix() {
   </div>`;
 }
 
-function _matrixRow(p, ref, N, focusR) {
+function _matrixRow(p, ref, nr, N, focusR) {
   const tdata    = STATE.tournaments[ref];
   const scores   = runningScores(p.rounds);
   const complete = isTournamentComplete(p, ref);
+  const { score, playedCount, hasOngoing } = playerScoreInfo(p);
   const numR     = tdata ? tdata.num_rounds : N;
+  const nTot     = tdata ? Object.keys(tdata.players).length : '?';
+
+  const scoreColor = complete ? 'var(--win)' : hasOngoing ? 'var(--ongoing)' : 'var(--text)';
+  const scoreDisp  = complete
+    ? `${fmtScore(score)}<span class="score-note">Final</span>`
+    : `${fmtScore(score)}<span style="color:var(--muted)">/${playedCount}</span>`;
+  const rankDisp = p.rank != null
+    ? `<span style="font-weight:700">${p.rank}</span><span style="color:var(--muted)">/${nTot}</span>`
+    : `<span style="color:var(--muted)">—</span>`;
+
   let cells = `<td>
-    <span class="player-link" onclick="openFiche('${esc(ref)}',${p.nr})">${esc(p.name)}</span>
+    <span class="player-link" onclick="openFiche('${esc(ref)}','${nr}')">${esc(p.name)}</span>
   </td>`;
-  cells += `<td class="score-cell" style="color:${complete?'var(--win)':'var(--text)'}">
-    ${fmtScore(p.pts)}
-    <span class="score-note">${complete ? 'Final' : 'Rd ' +
-      p.rounds.filter(r => !['upcoming','unknown'].includes(r.result)).length + '/' + numR}</span>
-  </td>`;
+  cells += `<td style="text-align:center;white-space:nowrap;font-size:13px">${rankDisp}</td>`;
+  cells += `<td class="score-cell" style="color:${scoreColor}">${scoreDisp}</td>`;
   for (let i = 1; i <= N; i++) {
     const rd    = p.rounds.find(r => r.round === i);
     const rdIdx = p.rounds.findIndex(r => r.round === i);
@@ -1107,11 +1715,11 @@ function buildFicheSelector() {
   const allItems = _allPlayers().sort((a, b) => a.player.name.localeCompare(b.player.name));
   const multiT = Object.keys(STATE.tournaments).length > 1;
   sel.innerHTML = '<option value="">— Sélectionner un joueur —</option>'
-    + allItems.map(({ ref, player: p, tournamentName }) => {
+    + allItems.map(({ ref, nr, player: p, tournamentName }) => {
         const suffix = multiT
           ? ` (${esc(tournamentName)})`
           : ` (${p.elo||'—'})`;
-        return `<option value="${esc(ref)}:${p.nr}">${esc(p.name)}${suffix}</option>`;
+        return `<option value="${esc(ref)}:${nr}">${esc(p.name)}${suffix}</option>`;
       }).join('');
 }
 
@@ -1134,7 +1742,7 @@ function renderFiche() {
 
   const scores   = runningScores(p.rounds);
   const complete = isTournamentComplete(p, ref);
-  const played   = p.rounds.filter(r => !['upcoming','unknown'].includes(r.result)).length;
+  const { score: ficheScore, playedCount: fichePlayedCount, hasOngoing: ficheHasOngoing } = playerScoreInfo(p);
 
   // ── Rankings (from official classement Pl column)
   let rankHtml = '';
@@ -1189,9 +1797,14 @@ function renderFiche() {
     </tr>`;
   }).join('');
 
-  const ptsNote  = complete ? 'score final'
-    : `${played}/${tdata.num_rounds} rondes`;
-  const ptsColor = complete ? 'var(--win)' : 'var(--accent)';
+  const ptsColor = complete ? 'var(--win)' : (ficheHasOngoing ? 'var(--ongoing)' : 'var(--accent)');
+  // Score display: "3/5 pts  (5/7 rondes)" — only completed rounds counted
+  const fichePtsDisp = complete
+    ? `${fmtScore(ficheScore)} pts`
+    : `${fmtScore(ficheScore)}<span style="color:var(--muted)">/${fichePlayedCount}</span> pts`;
+  const fichePtsNote = complete
+    ? `score final · ${tdata.num_rounds} rondes`
+    : `${fichePlayedCount}/${tdata.num_rounds} rondes`;
 
   container.innerHTML = `
     <div class="fiche-header">
@@ -1199,8 +1812,8 @@ function renderFiche() {
       <span class="fiche-elo">Elo ${p.elo||'—'}</span>
       ${p.club ? `<span class="fiche-club">· ${esc(p.club)}</span>` : ''}
       <span class="fiche-pts" style="color:${ptsColor}">
-        ${fmtScore(p.pts)} pts
-        <span class="fiche-pts-note">(${ptsNote})</span>
+        ${fichePtsDisp}
+        <span class="fiche-pts-note">(${fichePtsNote})</span>
       </span>
     </div>
     ${rankHtml}
@@ -1233,21 +1846,25 @@ function togglePlayer(key) {
   else STATE.selectedPlayers.add(key);
   updatePlayerListItems();
   refreshMainView();
+  _saveSession();
 }
 function selectAll() {
   _applyFilter(_allPlayers()).forEach(({ ref, nr }) => STATE.selectedPlayers.add(`${ref}:${nr}`));
   updatePlayerListItems();
   refreshMainView();
+  _saveSession();
 }
 function selectNone() {
   STATE.selectedPlayers.clear();
   updatePlayerListItems();
   refreshMainView();
+  _saveSession();
 }
 function setFocusRound(r) {
   STATE.focusRound = r;
   updateRoundPills();
   refreshMainView();
+  _saveSession();
 }
 function filterPlayers(val) {
   STATE.playerFilter = val;
@@ -1284,6 +1901,1111 @@ function clearError() {
 document.getElementById('refInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') addTournament();
 });
+
+// ============================================================
+// TOURNAMENT HISTORY  (localStorage)
+// ============================================================
+const _LS_HIST = 'ffe_t_history';
+const _LS_SESS = 'ffe_t_session';
+const _MAX_HIST = 20;
+
+function _getHistory() {
+  try { return JSON.parse(localStorage.getItem(_LS_HIST) || '[]'); }
+  catch { return []; }
+}
+
+function _saveHistory(ref, name) {
+  let h = _getHistory().filter(e => e.ref !== String(ref));
+  h.unshift({ ref: String(ref), name: name || String(ref), ts: new Date().toISOString() });
+  if (h.length > _MAX_HIST) h = h.slice(0, _MAX_HIST);
+  try { localStorage.setItem(_LS_HIST, JSON.stringify(h)); } catch {}
+  _refreshHistoryBtn();
+  const dd = document.getElementById('historyDropdown');
+  if (dd && dd.classList.contains('open')) _renderHistoryDropdown();
+}
+
+function _removeFromHistory(ref) {
+  const h = _getHistory().filter(e => e.ref !== String(ref));
+  try { localStorage.setItem(_LS_HIST, JSON.stringify(h)); } catch {}
+  _refreshHistoryBtn();
+  _renderHistoryDropdown();
+}
+
+function _clearHistory() {
+  try { localStorage.removeItem(_LS_HIST); } catch {}
+  _refreshHistoryBtn();
+  _renderHistoryDropdown();
+}
+
+function _refreshHistoryBtn() {
+  const btn = document.getElementById('historyBtn');
+  if (!btn) return;
+  const h = _getHistory();
+  btn.classList.toggle('has-items', h.length > 0);
+  btn.title = h.length ? `Historique (${h.length} tournoi${h.length > 1 ? 's' : ''})` : 'Historique des tournois';
+}
+
+function _renderHistoryDropdown() {
+  const el = document.getElementById('historyDropdown');
+  if (!el) return;
+  const h = _getHistory();
+  if (!h.length) {
+    el.innerHTML = '<div class="history-empty">Aucune recherche récente.</div>';
+    return;
+  }
+  const clearBtn = `<button class="btn secondary" style="font-size:10px;padding:1px 8px;flex-shrink:0"
+    onclick="event.stopPropagation();_clearHistory()">Effacer tout</button>`;
+  el.innerHTML = `<div class="history-hdr"><span>Récents (${h.length})</span>${clearBtn}</div>`
+    + h.map(e => {
+      const d     = new Date(e.ts);
+      const date  = d.toLocaleDateString('fr-FR', {day:'2-digit', month:'short'})
+                  + ' ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+      const loaded = STATE.tournaments[e.ref] !== undefined;
+      return `<div class="history-item" onclick="_loadFromHistory('${esc(e.ref)}')">
+        <div class="history-item-body">
+          <div>
+            <span class="history-ref-badge">${esc(e.ref)}</span>
+            ${loaded ? '<span class="history-loaded-dot" title="Déjà chargé">● chargé</span>' : ''}
+          </div>
+          <div class="history-name">${esc(e.name)}</div>
+          <div class="history-meta">${date}</div>
+        </div>
+        <button class="history-rm" title="Retirer de l'historique"
+                onclick="event.stopPropagation();_removeFromHistory('${esc(e.ref)}')">✕</button>
+      </div>`;
+    }).join('');
+}
+
+function toggleHistoryDropdown() {
+  const el = document.getElementById('historyDropdown');
+  if (!el) return;
+  const willOpen = !el.classList.contains('open');
+  if (willOpen) _renderHistoryDropdown();
+  el.classList.toggle('open', willOpen);
+}
+
+function _closeHistoryDropdown() {
+  const el = document.getElementById('historyDropdown');
+  if (el) el.classList.remove('open');
+}
+
+async function _loadFromHistory(ref) {
+  _closeHistoryDropdown();
+  if (STATE.tournaments[ref]) return; // already loaded, nothing to do
+  await addTournament(ref);
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('#historyDropdown') && !e.target.closest('#historyBtn')) {
+    _closeHistoryDropdown();
+  }
+});
+
+// ============================================================
+// SESSION PERSISTENCE  (localStorage)
+// ============================================================
+
+function _saveSession() {
+  try {
+    localStorage.setItem(_LS_SESS, JSON.stringify({
+      v: 2,
+      refs:        Object.keys(STATE.tournaments),
+      players:     [...STATE.selectedPlayers],
+      focusRound:  STATE.focusRound,
+      autoRefresh: STATE.autoRefresh,
+    }));
+  } catch {}
+}
+
+async function _restoreSession() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem(_LS_SESS)); } catch {}
+  if (!s || s.v !== 2 || !Array.isArray(s.refs) || !s.refs.length) return;
+
+  // Show restore banner
+  const banner   = document.getElementById('restoreBanner');
+  const bannerTx = document.getElementById('restoreBannerText');
+  const n = s.refs.length;
+  if (bannerTx) bannerTx.textContent =
+    `Restauration de la session (${n} tournoi${n > 1 ? 's' : ''})…`;
+  if (banner) banner.classList.add('visible');
+
+  document.getElementById('loadBtn').disabled = true;
+  try {
+    // Re-fetch all refs using server cache (no ?refresh=1 → fast)
+    await Promise.all(s.refs.map(async ref => {
+      try {
+        const r    = await fetch(`/api/tournament/${ref}`);
+        const data = await r.json();
+        if (!data.error) STATE.tournaments[ref] = data;
+      } catch {}
+    }));
+
+    if (!Object.keys(STATE.tournaments).length) return; // all failed
+
+    _setLastRefresh();
+    renderTournamentBadges();
+    buildDashboard();
+    buildFicheSelector();
+    buildTournoisPanel();
+
+    // Restore selected players (only keep valid ref:nr keys)
+    const validKeys = new Set(
+      Object.entries(STATE.tournaments)
+        .flatMap(([ref, t]) => Object.keys(t.players).map(nr => `${ref}:${nr}`))
+    );
+    STATE.selectedPlayers = new Set((s.players || []).filter(k => validKeys.has(k)));
+    updatePlayerListItems();
+    refreshMainView();
+
+    // Restore focus round
+    if (s.focusRound != null) {
+      STATE.focusRound = s.focusRound;
+      updateRoundPills();
+      refreshMainView();
+    }
+
+    // Restore auto-refresh (last, so everything is ready)
+    if (s.autoRefresh) {
+      const sel = document.getElementById('autoRefreshSel');
+      if (sel) sel.value = String(s.autoRefresh);
+      setAutoRefresh(s.autoRefresh);
+    } else {
+      // manual mode: just update button visibility
+      const hasData = Object.keys(STATE.tournaments).length > 0;
+      const btn = document.getElementById('refreshAllBtn');
+      if (btn) btn.style.display = hasData ? '' : 'none';
+    }
+
+  } finally {
+    document.getElementById('loadBtn').disabled = false;
+    if (banner) banner.classList.remove('visible');
+  }
+}
+
+// ── Bootstrap ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  _refreshHistoryBtn();   // colour the clock icon if history exists
+  _restoreSession();      // async — restores previous state transparently
+});
+
+// ============================================================
+// NOTIFICATIONS — STATE
+// ============================================================
+let NOTIF_STATE = {
+  recipients:    [],
+  lists:         [],
+  watchlists:    [],
+  subscriptions: [],
+  queue:         [],
+  history:       [],
+  currentTab:       'recipients',
+  subMode:          'tournament',   // 'tournament' | 'watchlist'
+  histTab:          'queue',
+  initialized:      false,
+  editSubId:        null,           // null = create mode, int = edit mode
+  sfSelectedPlayers: new Set(),     // Set<string nr> for subscription player picker
+  sfPlayerFilter:   '',             // search text in picker
+};
+
+// ============================================================
+// NOTIFICATIONS — INIT (called once when tab first opened)
+// ============================================================
+async function notifInit() {
+  if (NOTIF_STATE.initialized) return;
+  NOTIF_STATE.initialized = true;
+  await Promise.all([loadRecipients(), loadLists(), loadWatchlists(), loadSubscriptions()]);
+  _notifPopulateSelects();
+  loadQueue();
+}
+
+function _notifPopulateSelects() {
+  // Tournament selects
+  const refs = Object.keys(STATE.tournaments);
+  ['sf-ref', 'mf-ref'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">— Sélectionner —</option>'
+      + refs.map(r => `<option value="${esc(r)}">${esc(shortTournamentName(r))}</option>`).join('');
+  });
+  // Watchlist select in sub form
+  const wlSel = document.getElementById('sf-watchlist');
+  if (wlSel) {
+    wlSel.innerHTML = '<option value="">— Sélectionner —</option>'
+      + NOTIF_STATE.watchlists.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+  }
+  // Recipient selects
+  const rOpts = '<option value="">— Sélectionner —</option>'
+    + NOTIF_STATE.recipients.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  ['sf-recipient', 'mf-recipients'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = rOpts;
+  });
+  // List select
+  const lSel = document.getElementById('sf-list');
+  if (lSel) {
+    lSel.innerHTML = '<option value="">— ou une liste —</option>'
+      + NOTIF_STATE.lists.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+  }
+}
+
+// ============================================================
+// NOTIFICATIONS — NAVIGATION
+// ============================================================
+function switchNotifTab(name) {
+  document.querySelectorAll('.notif-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.notif-section').forEach(s => s.classList.remove('active'));
+  const tabEl = document.getElementById(`ntab-${name}`);
+  const secEl = document.getElementById(`nsec-${name}`);
+  if (tabEl) tabEl.classList.add('active');
+  if (secEl) secEl.classList.add('active');
+  NOTIF_STATE.currentTab = name;
+  // Lazy-load sections
+  if (name === 'queue')  { loadQueue(); loadHistory(); }
+  if (name === 'subscriptions') loadSubscriptions();
+}
+
+function switchHistTab(name) {
+  document.querySelectorAll('.hist-subtab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`hstab-${name}`).classList.add('active');
+  ['queue','history'].forEach(n => {
+    const el = document.getElementById(`hspanel-${n}`);
+    if (el) el.style.display = n === name ? '' : 'none';
+  });
+  NOTIF_STATE.histTab = name;
+  if (name === 'history') loadHistory();
+}
+
+function setSubMode(mode) {
+  NOTIF_STATE.subMode = mode;
+  document.getElementById('submode-tournament').classList.toggle('active', mode === 'tournament');
+  document.getElementById('submode-watchlist').classList.toggle('active', mode === 'watchlist');
+  document.getElementById('sub-tournament-fields').style.display = mode === 'tournament' ? '' : 'none';
+  document.getElementById('sub-watchlist-fields').style.display  = mode === 'watchlist'  ? '' : 'none';
+}
+
+function _subFormPopulateSelects() {
+  const refs = Object.keys(STATE.tournaments);
+  const sfRef = document.getElementById('sf-ref');
+  if (sfRef) sfRef.innerHTML = '<option value="">— Sélectionner —</option>'
+    + refs.map(r => `<option value="${esc(r)}">${esc(shortTournamentName(r))}</option>`).join('');
+  const wlSel = document.getElementById('sf-watchlist');
+  if (wlSel) wlSel.innerHTML = '<option value="">— Sélectionner —</option>'
+    + NOTIF_STATE.watchlists.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+  const sfRec = document.getElementById('sf-recipient');
+  if (sfRec) sfRec.innerHTML = '<option value="">— Sélectionner —</option>'
+    + NOTIF_STATE.recipients.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  const sfList = document.getElementById('sf-list');
+  if (sfList) sfList.innerHTML = '<option value="">— ou une liste —</option>'
+    + NOTIF_STATE.lists.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+}
+
+function _subFormSetMode(label, btnLabel) {
+  const titleEl = document.getElementById('subFormTitle');
+  if (titleEl) titleEl.textContent = label;
+  const submitBtn = document.getElementById('subFormSubmitBtn');
+  if (submitBtn) submitBtn.textContent = btnLabel;
+}
+
+function toggleSubForm() {
+  const f = document.getElementById('subForm');
+  const visible = f.style.display !== 'none';
+  if (visible) {
+    // Close — reset to create mode
+    f.style.display = 'none';
+    NOTIF_STATE.editSubId = null;
+    _subFormSetMode('Nouvel abonnement', 'Créer');
+    return;
+  }
+  // Open in create mode
+  NOTIF_STATE.editSubId = null;
+  _subFormSetMode('Nouvel abonnement', 'Créer');
+  _subFormPopulateSelects();
+  // Reset active checkbox
+  const actEl = document.getElementById('sf-active');
+  if (actEl) actEl.checked = true;
+  // Reset player picker
+  NOTIF_STATE.sfSelectedPlayers.clear();
+  NOTIF_STATE.sfPlayerFilter = '';
+  const searchInp = document.getElementById('sf-players-search');
+  if (searchInp) searchInp.value = '';
+  _sfRenderPlayers('');
+  _sfUpdateCounter();
+  f.style.display = '';
+}
+
+// ============================================================
+// NOTIFICATIONS — STATUS MESSAGES
+// ============================================================
+function _notifStatus(section, msg, type='ok') {
+  const el = document.getElementById(`notif-status-${section}`);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `notif-status ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = 'notif-status'; }, 4000);
+}
+
+// ============================================================
+// NOTIFICATIONS — RECIPIENTS
+// ============================================================
+async function loadRecipients() {
+  try {
+    const r = await fetch('/api/notif/recipients');
+    const data = await r.json();
+    NOTIF_STATE.recipients = data;
+    _renderRecipients();
+  } catch(e) {
+    _notifStatus('recipients', 'Erreur de chargement : ' + e.message, 'err');
+  }
+}
+
+function _renderRecipients() {
+  const tbody = document.getElementById('recipientsTbody');
+  if (!tbody) return;
+  const list = NOTIF_STATE.recipients;
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Aucun destinataire.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(r => `<tr>
+    <td><strong>${esc(r.name)}</strong></td>
+    <td style="font-size:12px">${r.email ? esc(r.email) : '<span style="color:var(--muted)">—</span>'}</td>
+    <td style="font-size:12px">${r.whatsapp ? esc(r.whatsapp) : '<span style="color:var(--muted)">—</span>'}</td>
+    <td><span style="color:${r.active ? 'var(--win)' : 'var(--muted)'}">${r.active ? '✓' : '✗'}</span></td>
+    <td style="white-space:nowrap;display:flex;gap:4px;flex-wrap:wrap">
+      <button class="btn secondary" style="font-size:11px;padding:2px 8px"
+              onclick="editRecipient(${r.id})">Modifier</button>
+      ${r.email ? `<button class="btn secondary" style="font-size:11px;padding:2px 8px"
+              onclick="testRecipient(${r.id},'email')" title="Tester email">✉</button>` : ''}
+      ${r.whatsapp ? `<button class="btn secondary" style="font-size:11px;padding:2px 8px"
+              onclick="testRecipient(${r.id},'whatsapp')" title="Tester WA">💬</button>` : ''}
+      <button class="btn secondary" style="font-size:11px;padding:2px 8px;color:var(--loss)"
+              onclick="deleteRecipient(${r.id})">✕</button>
+    </td>
+  </tr>`).join('');
+}
+
+async function addRecipient() {
+  const name = document.getElementById('rf-name').value.trim();
+  const email = document.getElementById('rf-email').value.trim();
+  const wa    = document.getElementById('rf-wa').value.trim();
+  if (!name) { _notifStatus('recipients','Le nom est requis','err'); return; }
+  try {
+    const resp = await fetch('/api/notif/recipients', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, email: email||null, whatsapp: wa||null})
+    });
+    const data = await resp.json();
+    if (!resp.ok) { _notifStatus('recipients', data.error||'Erreur', 'err'); return; }
+    document.getElementById('rf-name').value = '';
+    document.getElementById('rf-email').value = '';
+    document.getElementById('rf-wa').value = '';
+    document.getElementById('recipientForm').style.display = 'none';
+    _notifStatus('recipients', 'Destinataire créé avec succès', 'ok');
+    await loadRecipients();
+    _notifPopulateSelects();
+  } catch(e) { _notifStatus('recipients', e.message, 'err'); }
+}
+
+function editRecipient(id) {
+  const r = NOTIF_STATE.recipients.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('ref-id').value    = id;
+  document.getElementById('ref-name').value  = r.name;
+  document.getElementById('ref-email').value = r.email  || '';
+  document.getElementById('ref-wa').value    = r.whatsapp || '';
+  document.getElementById('recipientForm').style.display = 'none';
+  document.getElementById('recipientEditForm').style.display = 'flex';
+  document.getElementById('recipientEditForm').scrollIntoView({behavior:'smooth'});
+}
+
+async function saveRecipient() {
+  const id    = document.getElementById('ref-id').value;
+  const name  = document.getElementById('ref-name').value.trim();
+  const email = document.getElementById('ref-email').value.trim();
+  const wa    = document.getElementById('ref-wa').value.trim();
+  if (!name) { _notifStatus('recipients','Le nom est requis','err'); return; }
+  try {
+    const resp = await fetch(`/api/notif/recipients/${id}`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, email: email||null, whatsapp: wa||null})
+    });
+    const data = await resp.json();
+    if (!resp.ok) { _notifStatus('recipients', data.error||'Erreur', 'err'); return; }
+    document.getElementById('recipientEditForm').style.display = 'none';
+    _notifStatus('recipients', 'Modifié avec succès', 'ok');
+    await loadRecipients();
+    _notifPopulateSelects();
+  } catch(e) { _notifStatus('recipients', e.message, 'err'); }
+}
+
+async function deleteRecipient(id) {
+  if (!confirm('Supprimer ce destinataire ?')) return;
+  try {
+    await fetch(`/api/notif/recipients/${id}`, {method:'DELETE'});
+    _notifStatus('recipients', 'Supprimé', 'ok');
+    await loadRecipients();
+    _notifPopulateSelects();
+  } catch(e) { _notifStatus('recipients', e.message, 'err'); }
+}
+
+async function testRecipient(id, channel) {
+  try {
+    const resp = await fetch(`/api/notif/recipients/${id}/validate`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({channel})
+    });
+    const data = await resp.json();
+    if (resp.ok) _notifStatus('recipients', `Message de test ${channel} envoyé`, 'ok');
+    else         _notifStatus('recipients', data.error||'Erreur', 'err');
+  } catch(e) { _notifStatus('recipients', e.message, 'err'); }
+}
+
+// ============================================================
+// NOTIFICATIONS — LISTS
+// ============================================================
+async function loadLists() {
+  try {
+    const r = await fetch('/api/notif/lists');
+    NOTIF_STATE.lists = await r.json();
+    _renderLists();
+  } catch(e) { _notifStatus('lists', 'Erreur: '+e.message, 'err'); }
+}
+
+function _renderLists() {
+  const el = document.getElementById('listsContainer');
+  if (!el) return;
+  const lists = NOTIF_STATE.lists;
+  if (!lists.length) {
+    el.innerHTML = '<div style="color:var(--muted);padding:20px;text-align:center">Aucune liste.</div>';
+    return;
+  }
+  el.innerHTML = lists.map(l => {
+    const memberNames = (l.members||[]).map(m => esc(m.name)).join(', ') || '—';
+    return `<div class="notif-card">
+      <div class="notif-card-header">
+        <span class="notif-card-title">${esc(l.name)}</span>
+        <button class="btn secondary" style="font-size:11px;padding:2px 8px;color:var(--loss)"
+                onclick="deleteList(${l.id})">Supprimer</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Membres : ${memberNames}</div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <select id="lm-sel-${l.id}" style="background:var(--surface2);border:1px solid var(--border);
+          color:var(--text);border-radius:var(--radius);padding:4px 8px;font-size:12px;outline:none">
+          <option value="">Ajouter un membre…</option>
+          ${NOTIF_STATE.recipients.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}
+        </select>
+        <button class="btn secondary" style="font-size:11px;padding:3px 8px"
+                onclick="addListMember(${l.id})">+ Ajouter</button>
+      </div>
+      <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">
+        ${(l.members||[]).map(m => `<span class="entry-chip">${esc(m.name)}
+          <button class="chip-rm" onclick="removeListMember(${l.id},${m.id})">×</button>
+        </span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function addList() {
+  const name = document.getElementById('lf-name').value.trim();
+  if (!name) { _notifStatus('lists','Nom requis','err'); return; }
+  try {
+    const resp = await fetch('/api/notif/lists', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name})
+    });
+    const data = await resp.json();
+    if (!resp.ok) { _notifStatus('lists', data.error||'Erreur', 'err'); return; }
+    document.getElementById('lf-name').value = '';
+    document.getElementById('listForm').style.display = 'none';
+    _notifStatus('lists', 'Liste créée', 'ok');
+    await loadLists(); _notifPopulateSelects();
+  } catch(e) { _notifStatus('lists', e.message, 'err'); }
+}
+
+async function deleteList(id) {
+  if (!confirm('Supprimer cette liste ?')) return;
+  try {
+    await fetch(`/api/notif/lists/${id}`, {method:'DELETE'});
+    _notifStatus('lists','Supprimée','ok');
+    await loadLists(); _notifPopulateSelects();
+  } catch(e) { _notifStatus('lists', e.message, 'err'); }
+}
+
+async function addListMember(listId) {
+  const sel = document.getElementById(`lm-sel-${listId}`);
+  const memberId = sel ? sel.value : '';
+  if (!memberId) return;
+  const list = NOTIF_STATE.lists.find(l => l.id === listId);
+  if (!list) return;
+  const currentIds = (list.members||[]).map(m => m.id);
+  if (!currentIds.includes(+memberId)) currentIds.push(+memberId);
+  try {
+    const resp = await fetch(`/api/notif/lists/${listId}`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({member_ids: currentIds})
+    });
+    if (!resp.ok) { const d=await resp.json(); _notifStatus('lists',d.error||'Erreur','err'); return; }
+    await loadLists();
+  } catch(e) { _notifStatus('lists', e.message, 'err'); }
+}
+
+async function removeListMember(listId, memberId) {
+  const list = NOTIF_STATE.lists.find(l => l.id === listId);
+  if (!list) return;
+  const currentIds = (list.members||[]).map(m => m.id).filter(id => id !== memberId);
+  try {
+    await fetch(`/api/notif/lists/${listId}`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({member_ids: currentIds})
+    });
+    await loadLists();
+  } catch(e) { _notifStatus('lists', e.message, 'err'); }
+}
+
+// ============================================================
+// NOTIFICATIONS — WATCHLISTS
+// ============================================================
+async function loadWatchlists() {
+  try {
+    const r = await fetch('/api/notif/watchlists');
+    NOTIF_STATE.watchlists = await r.json();
+    _renderWatchlists();
+  } catch(e) { _notifStatus('watchlists','Erreur: '+e.message,'err'); }
+}
+
+function _renderWatchlists() {
+  const el = document.getElementById('watchlistsContainer');
+  if (!el) return;
+  const wls = NOTIF_STATE.watchlists;
+  if (!wls.length) {
+    el.innerHTML = '<div style="color:var(--muted);padding:20px;text-align:center">Aucune watchlist.</div>';
+    return;
+  }
+  // Build a set of all player names across loaded tournaments (for status hints)
+  const allNames = new Set();
+  for (const tdata of Object.values(STATE.tournaments)) {
+    for (const p of Object.values(tdata.players)) allNames.add(p.name.toUpperCase());
+  }
+  el.innerHTML = wls.map(w => {
+    const entries = w.entries || [];
+    return `<div class="notif-card">
+      <div class="notif-card-header">
+        <span class="notif-card-title">${esc(w.name)}</span>
+        <button class="btn secondary" style="font-size:11px;padding:2px 8px;color:var(--loss)"
+                onclick="deleteWatchlist(${w.id})">Supprimer</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+        <input id="we-input-${w.id}" type="text" placeholder="DUPONT Jean"
+               style="background:var(--surface2);border:1px solid var(--border);color:var(--text);
+               border-radius:var(--radius);padding:4px 8px;font-size:12px;outline:none;min-width:180px"
+               list="wl-datalist-${w.id}"
+               onkeydown="if(event.key==='Enter')addWatchlistEntry(${w.id})"/>
+        <datalist id="wl-datalist-${w.id}">
+          ${_allPlayers().map(i => `<option value="${esc(i.player.name.toUpperCase())}"/>`).join('')}
+        </datalist>
+        <button class="btn secondary" style="font-size:11px;padding:3px 8px"
+                onclick="addWatchlistEntry(${w.id})">+ Ajouter</button>
+      </div>
+      <div class="entry-chips">
+        ${entries.map(e => {
+          const found = allNames.has(e.player_name.toUpperCase());
+          const dot = found
+            ? '<span style="color:var(--win);font-size:10px" title="Trouvé dans un tournoi chargé">✓</span>'
+            : '<span style="color:var(--muted);font-size:10px" title="Non trouvé dans les tournois chargés">—</span>';
+          return `<span class="entry-chip">${dot} ${esc(e.player_name)}
+            <button class="chip-rm" onclick="deleteWatchlistEntry(${w.id},'${esc(e.player_name).replace(/'/g,"\\'")}')">×</button>
+          </span>`;
+        }).join('')}
+        ${!entries.length ? '<span style="color:var(--muted);font-size:12px">Aucun joueur.</span>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function addWatchlist() {
+  const name = document.getElementById('wlf-name').value.trim();
+  if (!name) { _notifStatus('watchlists','Nom requis','err'); return; }
+  try {
+    const resp = await fetch('/api/notif/watchlists', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name})
+    });
+    const data = await resp.json();
+    if (!resp.ok) { _notifStatus('watchlists', data.error||'Erreur', 'err'); return; }
+    document.getElementById('wlf-name').value = '';
+    document.getElementById('watchlistForm').style.display = 'none';
+    _notifStatus('watchlists','Watchlist créée','ok');
+    await loadWatchlists(); _notifPopulateSelects();
+  } catch(e) { _notifStatus('watchlists', e.message, 'err'); }
+}
+
+async function deleteWatchlist(id) {
+  if (!confirm('Supprimer cette watchlist ?')) return;
+  try {
+    await fetch(`/api/notif/watchlists/${id}`, {method:'DELETE'});
+    _notifStatus('watchlists','Supprimée','ok');
+    await loadWatchlists(); _notifPopulateSelects();
+  } catch(e) { _notifStatus('watchlists', e.message, 'err'); }
+}
+
+async function addWatchlistEntry(watchlistId) {
+  const inp = document.getElementById(`we-input-${watchlistId}`);
+  const name = inp ? inp.value.trim().toUpperCase() : '';
+  if (!name) return;
+  try {
+    const resp = await fetch(`/api/notif/watchlists/${watchlistId}/entries`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({player_name: name})
+    });
+    if (!resp.ok) { const d=await resp.json(); _notifStatus('watchlists',d.error||'Erreur','err'); return; }
+    if (inp) inp.value = '';
+    await loadWatchlists();
+  } catch(e) { _notifStatus('watchlists', e.message, 'err'); }
+}
+
+async function deleteWatchlistEntry(watchlistId, playerName) {
+  try {
+    await fetch(`/api/notif/watchlists/${watchlistId}/entries/${encodeURIComponent(playerName)}`, {method:'DELETE'});
+    await loadWatchlists();
+  } catch(e) { _notifStatus('watchlists', e.message, 'err'); }
+}
+
+// ============================================================
+// NOTIFICATIONS — SUBSCRIPTIONS
+// ============================================================
+async function loadSubscriptions() {
+  try {
+    const r = await fetch('/api/notif/subscriptions');
+    NOTIF_STATE.subscriptions = await r.json();
+    _renderSubscriptions();
+  } catch(e) { _notifStatus('subscriptions','Erreur: '+e.message,'err'); }
+}
+
+// ── Subscription player picker helpers ──────────────────────
+function _sfRenderPlayers(ref) {
+  const wrap = document.getElementById('sf-players-list');
+  if (!wrap) return;
+  if (!ref || !STATE.tournaments[ref]) {
+    wrap.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px">Sélectionnez un tournoi</div>';
+    return;
+  }
+  const filter = NOTIF_STATE.sfPlayerFilter.toLowerCase();
+  const players = Object.values(STATE.tournaments[ref].players)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .filter(p => !filter
+      || p.name.toLowerCase().includes(filter)
+      || (p.club||'').toLowerCase().includes(filter));
+  if (!players.length) {
+    wrap.innerHTML = '<div style="padding:14px;color:var(--muted);text-align:center;font-size:12px">Aucun joueur trouvé.</div>';
+    return;
+  }
+  wrap.innerHTML = players.map(p => {
+    const key = String(p.nr);
+    const sel = NOTIF_STATE.sfSelectedPlayers.has(key);
+    return `<div class="notif-player-row${sel?' nsel':''}" onclick="_sfTogglePlayer('${key}')">
+      <input type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation();_sfTogglePlayer('${key}')">
+      <div style="flex:1;min-width:0;overflow:hidden">
+        <div style="font-size:12px;font-weight:${sel?'600':'400'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</div>
+        <div style="font-size:10px;color:var(--muted)">${p.elo||'—'}${p.club?' · '+esc(p.club):''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function _sfTogglePlayer(nr) {
+  if (NOTIF_STATE.sfSelectedPlayers.has(nr)) NOTIF_STATE.sfSelectedPlayers.delete(nr);
+  else NOTIF_STATE.sfSelectedPlayers.add(nr);
+  _sfRenderPlayers(document.getElementById('sf-ref')?.value || '');
+  _sfUpdateCounter();
+}
+function _sfFilterPlayers() {
+  const inp = document.getElementById('sf-players-search');
+  NOTIF_STATE.sfPlayerFilter = inp ? inp.value : '';
+  _sfRenderPlayers(document.getElementById('sf-ref')?.value || '');
+}
+function _sfUpdateCounter() {
+  const el = document.getElementById('sf-players-count');
+  if (!el) return;
+  const n = NOTIF_STATE.sfSelectedPlayers.size;
+  el.textContent = n
+    ? `${n} joueur${n>1?'s':''} sélectionné${n>1?'s':''}`
+    : 'Tous (aucune sélection)';
+}
+function _sfClearPlayers() {
+  NOTIF_STATE.sfSelectedPlayers.clear();
+  NOTIF_STATE.sfPlayerFilter = '';
+  const inp = document.getElementById('sf-players-search');
+  if (inp) inp.value = '';
+  _sfRenderPlayers(document.getElementById('sf-ref')?.value || '');
+  _sfUpdateCounter();
+}
+
+// When tournament select changes, reset picker and repopulate
+document.addEventListener('change', async function(e) {
+  if (e.target.id === 'sf-ref') {
+    const ref = e.target.value;
+    NOTIF_STATE.sfSelectedPlayers.clear();
+    NOTIF_STATE.sfPlayerFilter = '';
+    const inp = document.getElementById('sf-players-search');
+    if (inp) inp.value = '';
+    _sfRenderPlayers(ref);
+    _sfUpdateCounter();
+  }
+  if (e.target.id === 'mf-ref') {
+    const ref = e.target.value;
+    const pSel = document.getElementById('mf-player');
+    if (!pSel) return;
+    pSel.innerHTML = '<option value="">— Sélectionner —</option>';
+    if (!ref || !STATE.tournaments[ref]) return;
+    const players = Object.values(STATE.tournaments[ref].players)
+      .sort((a,b) => a.name.localeCompare(b.name));
+    pSel.innerHTML += players.map(p =>
+      `<option value="${p.nr}">${esc(p.name)}</option>`).join('');
+  }
+});
+
+const EVENT_FR = { new_result:'Résultat', new_pairings:'Appariements', all:'Tous' };
+
+// ── Helper: build "Joueurs suivis" cell content ──────────────
+function _subJoueursSuivis(s) {
+  let names = [];
+  if (s.watchlist_id && !s.tournament_ref) {
+    // Watchlist entries
+    const wl = NOTIF_STATE.watchlists.find(w => w.id === s.watchlist_id);
+    names = wl ? (wl.entries || []).map(e => e.player_name) : [];
+  } else if (s.player_nrs) {
+    // Specific players in a tournament
+    try {
+      const nrs = JSON.parse(s.player_nrs);
+      const tdata = STATE.tournaments[s.tournament_ref];
+      names = nrs.map(nr => {
+        const p = tdata && tdata.players[String(nr)];
+        return p ? p.name : `#${nr}`;
+      });
+    } catch {}
+  }
+
+  if (!names.length) {
+    // No player filter → all players
+    return '<em style="font-size:11px;color:var(--muted)">Tous les joueurs</em>';
+  }
+  if (names.length === 1) {
+    return `<span style="font-size:12px">${esc(names[0])}</span>`;
+  }
+  // Multiple: count badge + responsive fading list
+  const tooltip = names.join(' · ');
+  const nameLines = names.map(n => esc(n)).join('<br>');
+  return `<div title="${esc(tooltip)}">
+    <span class="js-count-badge">${names.length} joueurs</span>
+    <div class="js-names-wrap">${nameLines}</div>
+  </div>`;
+}
+
+function _renderSubscriptions() {
+  const tbody = document.getElementById('subscriptionsTbody');
+  if (!tbody) return;
+  const subs = NOTIF_STATE.subscriptions;
+  if (!subs.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Aucun abonnement.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = subs.map(s => {
+    // ── Cible (simplified: just the target source) ─────────
+    let target;
+    if (s.watchlist_id && !s.tournament_ref) {
+      const wlLabel = s.watchlist_name ? esc(s.watchlist_name) : `#${s.watchlist_id}`;
+      target = `<div style="color:var(--bye);font-weight:600;font-size:12px">📋 ${wlLabel}</div>
+                <div style="font-size:10px;color:var(--muted)">cross-tournois</div>`;
+    } else {
+      const tname = STATE.tournaments[s.tournament_ref]?.tournament?.name;
+      const tnameShort = tname ? `<div style="font-size:10px;color:var(--muted);margin-top:1px">${esc(shortTournamentName(s.tournament_ref))}</div>` : '';
+      target = `<div style="font-weight:700;color:var(--accent)">${esc(s.tournament_ref||'—')}</div>${tnameShort}`;
+    }
+
+    // ── Joueurs suivis ──────────────────────────────────────
+    const joueurs = _subJoueursSuivis(s);
+
+    // ── Destinataire ────────────────────────────────────────
+    let dest = '<span style="color:var(--muted)">—</span>';
+    if (s.recipient_name) dest = `<strong>${esc(s.recipient_name)}</strong>`;
+    else if (s.list_name) dest = `<span style="color:var(--accent)">📋 ${esc(s.list_name)}</span>`;
+
+    // ── Canaux ──────────────────────────────────────────────
+    const chans = (s.channels||'').split(',').map(c =>
+      `<span class="chan-badge ${c.trim()}">${c.trim()}</span>`).join(' ');
+
+    return `<tr>
+      <td style="vertical-align:top;white-space:nowrap">${target}</td>
+      <td style="vertical-align:top;max-width:200px">${joueurs}</td>
+      <td style="vertical-align:top">${esc(EVENT_FR[s.event_type]||s.event_type)}</td>
+      <td style="font-size:12px;vertical-align:top">${dest}</td>
+      <td style="vertical-align:top">${chans}</td>
+      <td style="text-align:center;vertical-align:top">
+        <span style="color:${s.active?'var(--win)':'var(--muted)'};font-size:16px">${s.active?'✓':'✗'}</span>
+      </td>
+      <td style="vertical-align:top">
+        <div style="display:flex;gap:4px">
+          <button class="btn secondary" style="font-size:11px;padding:2px 8px"
+                  onclick="editSubscription(${s.id})">Modifier</button>
+          <button class="btn secondary" style="font-size:11px;padding:2px 8px;color:var(--loss)"
+                  onclick="deleteSubscription(${s.id})">Supprimer</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function editSubscription(id) {
+  const s = NOTIF_STATE.subscriptions.find(x => x.id === id);
+  if (!s) return;
+
+  NOTIF_STATE.editSubId = id;
+
+  // Open form if currently hidden
+  const f = document.getElementById('subForm');
+  if (f.style.display === 'none') {
+    _subFormPopulateSelects();
+    f.style.display = '';
+  }
+
+  // Determine and set mode
+  const mode = s.watchlist_id && !s.tournament_ref ? 'watchlist' : 'tournament';
+  setSubMode(mode);
+
+  if (mode === 'tournament') {
+    // Set tournament ref (add to select if not loaded)
+    const sfRef = document.getElementById('sf-ref');
+    if (sfRef && s.tournament_ref) {
+      if (!sfRef.querySelector(`option[value="${s.tournament_ref}"]`)) {
+        sfRef.innerHTML += `<option value="${esc(s.tournament_ref)}">${esc(s.tournament_ref)}</option>`;
+      }
+      sfRef.value = s.tournament_ref;
+    }
+    // Pre-fill player picker with saved selection
+    NOTIF_STATE.sfSelectedPlayers.clear();
+    NOTIF_STATE.sfPlayerFilter = '';
+    const searchInp = document.getElementById('sf-players-search');
+    if (searchInp) searchInp.value = '';
+    if (s.player_nrs) {
+      try {
+        JSON.parse(s.player_nrs).forEach(nr => NOTIF_STATE.sfSelectedPlayers.add(String(nr)));
+      } catch {}
+    }
+    _sfRenderPlayers(s.tournament_ref || '');
+    _sfUpdateCounter();
+  } else {
+    const sfWl = document.getElementById('sf-watchlist');
+    if (sfWl) sfWl.value = s.watchlist_id || '';
+  }
+
+  // Common fields
+  const sfEvent = document.getElementById('sf-event');
+  if (sfEvent) sfEvent.value = s.event_type || 'all';
+  const sfRec = document.getElementById('sf-recipient');
+  if (sfRec) sfRec.value = s.recipient_id || '';
+  const sfList = document.getElementById('sf-list');
+  if (sfList) sfList.value = s.list_id || '';
+  const sfChan = document.getElementById('sf-channels');
+  if (sfChan) sfChan.value = s.channels || 'email,whatsapp';
+  const sfAct = document.getElementById('sf-active');
+  if (sfAct) sfAct.checked = !!s.active;
+
+  // Switch form to edit mode
+  _subFormSetMode(`Modifier l'abonnement #${id}`, 'Enregistrer');
+
+  // Scroll form into view
+  f.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function addSubscription() {
+  const editId    = NOTIF_STATE.editSubId;
+  const mode      = NOTIF_STATE.subMode;
+  const eventType = document.getElementById('sf-event').value;
+  const recipientId = document.getElementById('sf-recipient').value;
+  const listId      = document.getElementById('sf-list').value;
+  const channels    = document.getElementById('sf-channels').value;
+  const activeEl    = document.getElementById('sf-active');
+  const active      = activeEl ? (activeEl.checked ? 1 : 0) : 1;
+
+  if (!recipientId && !listId) {
+    _notifStatus('subscriptions','Sélectionnez un destinataire ou une liste','err'); return;
+  }
+
+  let body = { event_type: eventType, channels, active };
+  if (recipientId) body.recipient_id = +recipientId;
+  else             body.list_id      = +listId;
+
+  if (mode === 'tournament') {
+    const ref = document.getElementById('sf-ref').value;
+    if (!ref) { _notifStatus('subscriptions','Sélectionnez un tournoi','err'); return; }
+    body.tournament_ref = ref;
+    body.watchlist_id   = null;   // clear other mode on edit
+    const selNrs = [...NOTIF_STATE.sfSelectedPlayers]
+      .map(Number).filter(n => !isNaN(n));
+    body.player_nrs = selNrs.length ? selNrs : null;
+  } else {
+    const wlId = document.getElementById('sf-watchlist').value;
+    if (!wlId) { _notifStatus('subscriptions','Sélectionnez une watchlist','err'); return; }
+    body.watchlist_id   = +wlId;
+    body.tournament_ref = null;   // clear other mode on edit
+    body.player_nrs     = null;
+  }
+
+  try {
+    const isEdit = editId != null;
+    const url    = isEdit ? `/api/notif/subscriptions/${editId}` : '/api/notif/subscriptions';
+    const method = isEdit ? 'PUT' : 'POST';
+    const resp = await fetch(url, {
+      method, headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { _notifStatus('subscriptions', data.error||'Erreur', 'err'); return; }
+    NOTIF_STATE.editSubId = null;
+    toggleSubForm();
+    _notifStatus('subscriptions', isEdit ? 'Abonnement modifié' : 'Abonnement créé', 'ok');
+    await loadSubscriptions();
+  } catch(e) { _notifStatus('subscriptions', e.message, 'err'); }
+}
+
+async function deleteSubscription(id) {
+  if (!confirm('Supprimer cet abonnement ?')) return;
+  try {
+    await fetch(`/api/notif/subscriptions/${id}`, {method:'DELETE'});
+    _notifStatus('subscriptions','Supprimé','ok');
+    await loadSubscriptions();
+  } catch(e) { _notifStatus('subscriptions', e.message, 'err'); }
+}
+
+// ============================================================
+// NOTIFICATIONS — QUEUE & HISTORY
+// ============================================================
+async function loadQueue() {
+  try {
+    const r = await fetch('/api/notif/queue?status=pending');
+    NOTIF_STATE.queue = await r.json();
+    _renderQueue();
+  } catch(e) { _notifStatus('queue','Erreur: '+e.message,'err'); }
+}
+
+function _renderQueue() {
+  const tbody = document.getElementById('queueTbody');
+  if (!tbody) return;
+  const items = NOTIF_STATE.queue;
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">File vide.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = items.map(q => {
+    const stClass = {pending:'qstatus-pending',sent:'qstatus-sent',
+                     failed:'qstatus-failed',skipped:'qstatus-skipped'}[q.status]||'';
+    return `<tr>
+      <td style="color:var(--muted);font-size:11px">${q.id}</td>
+      <td><span class="chan-badge ${q.channel}">${q.channel}</span></td>
+      <td style="font-size:12px">${esc(q.tournament_ref)}</td>
+      <td style="font-size:12px">${esc(q.player_name)}</td>
+      <td style="font-size:11px">${esc(EVENT_FR[q.event_type]||q.event_type)}</td>
+      <td class="${stClass}">${esc(q.status)}</td>
+      <td style="text-align:center">${q.attempts}</td>
+      <td style="font-size:11px;color:var(--muted)">${q.next_attempt_at ? q.next_attempt_at.slice(0,16) : '—'}</td>
+      <td><button class="btn secondary" style="font-size:11px;padding:2px 8px;color:var(--loss)"
+              onclick="deleteQueueItem(${q.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function deleteQueueItem(id) {
+  try {
+    await fetch(`/api/notif/queue/${id}`, {method:'DELETE'});
+    await loadQueue();
+  } catch(e) { _notifStatus('queue', e.message, 'err'); }
+}
+
+async function flushQueue() {
+  const statusEl = document.getElementById('notif-status-queue');
+  const resultEl = document.getElementById('flushResult');
+  if (statusEl) { statusEl.className='notif-status info'; statusEl.textContent='Envoi en cours…'; }
+  try {
+    const resp = await fetch('/api/notif/queue/flush', {method:'POST'});
+    const data = await resp.json();
+    if (statusEl) statusEl.className='notif-status';
+    if (resultEl) {
+      resultEl.style.display = '';
+      resultEl.innerHTML = `✅ Envoyés : <strong>${data.sent||0}</strong> &nbsp;·&nbsp;
+        ❌ Échoués : <strong>${data.failed||0}</strong> &nbsp;·&nbsp;
+        ⏭ Ignorés : <strong>${data.skipped||0}</strong>`;
+      setTimeout(() => { resultEl.style.display='none'; }, 6000);
+    }
+    await loadQueue(); await loadHistory();
+  } catch(e) { _notifStatus('queue', e.message, 'err'); }
+}
+
+async function loadHistory() {
+  try {
+    const r = await fetch('/api/notif/history?limit=100');
+    NOTIF_STATE.history = await r.json();
+    _renderHistory();
+  } catch(e) {}
+}
+
+function _renderHistory() {
+  const tbody = document.getElementById('historyTbody');
+  if (!tbody) return;
+  const items = NOTIF_STATE.history;
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">Aucun historique.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = items.map(h => {
+    const stColor = h.status==='sent'?'var(--win)':h.status==='failed'?'var(--loss)':'var(--muted)';
+    return `<tr>
+      <td style="font-size:11px;color:var(--muted)">${h.sent_at ? h.sent_at.slice(0,16) : '—'}</td>
+      <td><span class="chan-badge ${h.channel}">${h.channel}</span></td>
+      <td style="font-size:12px">${esc(h.tournament_ref)}</td>
+      <td style="font-size:12px">${esc(h.player_name||'—')}</td>
+      <td style="font-size:11px">${esc(EVENT_FR[h.event_type]||h.event_type)}</td>
+      <td style="font-size:12px">${esc(h.recipient_name||'—')}</td>
+      <td style="color:${stColor};font-weight:700">${esc(h.status)}</td>
+      <td style="font-size:11px;color:var(--loss)">${esc(h.error_msg||'')}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// NOTIFICATIONS — MANUAL SEND
+// ============================================================
+async function sendManual() {
+  const ref = document.getElementById('mf-ref').value;
+  const playerNr = document.getElementById('mf-player').value;
+  const eventType = document.getElementById('mf-event').value;
+  const mfRec = document.getElementById('mf-recipients');
+  const recipientIds = mfRec ? [...mfRec.selectedOptions].map(o => +o.value) : [];
+  const channels = document.getElementById('mf-channels').value;
+
+  if (!ref)  { _notifStatus('manual','Sélectionnez un tournoi','err'); return; }
+  if (!playerNr) { _notifStatus('manual','Sélectionnez un joueur','err'); return; }
+  if (!recipientIds.length) { _notifStatus('manual','Sélectionnez au moins un destinataire','err'); return; }
+
+  try {
+    const resp = await fetch('/api/notif/send/manual', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        tournament_ref: ref,
+        event_type: eventType,
+        player_nr: +playerNr,
+        recipient_ids: recipientIds,
+        channels: channels
+      })
+    });
+    const data = await resp.json();
+    if (!resp.ok) { _notifStatus('manual', data.error||'Erreur', 'err'); return; }
+    _notifStatus('manual', `${data.queued||0} message(s) mis en file et envoyés`, 'ok');
+    await loadQueue(); await loadHistory();
+  } catch(e) { _notifStatus('manual', e.message, 'err'); }
+}
 </script>
 </body>
 </html>

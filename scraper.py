@@ -596,6 +596,19 @@ def scrape_tournament(ref):
                 'club': pl.get('club', ''), 'cat': pl.get('cat', ''),
                 'rounds': [],
             }
+    else:
+        # Merge players from the player list that are absent from the grid.
+        # This covers players who withdrew mid-tournament: they appear in Action=Ls
+        # (the official registrant list) but have no row in the crosstable (Action=Ga).
+        present_nrs = {pdata['nr'] for pdata in grid.values() if pdata.get('nr') is not None}
+        for nr, pl in players.items():
+            if nr not in present_nrs:
+                grid[nr] = {
+                    'nr': nr, 'name': pl['name'],
+                    'elo': pl.get('elo', 0), 'pts': 0, 'rank': None,
+                    'club': pl.get('club', ''), 'cat': pl.get('cat', ''),
+                    'rounds': [],
+                }
 
     # Ensure every player has a round entry for each known round.
     # This covers both skeleton players (all rounds missing) and grid players

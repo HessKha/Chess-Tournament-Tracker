@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e2e4ef; margin: 0; padding: 0; }
+  .wrap { max-width: 580px; margin: 30px auto; background: #1a1d27; border-radius: 8px; overflow: hidden; border: 1px solid #2e3350; }
+  .header { background: #4f7ef8; padding: 20px 28px; }
+  .header h1 { margin: 0; font-size: 18px; color: #fff; }
+  .header .sub { font-size: 13px; color: rgba(255,255,255,.8); margin-top: 4px; }
+  .body { padding: 24px 28px; }
+  .result-badge {
+    display: inline-block; padding: 6px 18px; border-radius: 20px; font-size: 16px;
+    font-weight: 700; margin-bottom: 18px;
+  }
+  .result-win    { background: rgba(34,197,94,.2);  color: #22c55e; }
+  .result-loss   { background: rgba(239,68,68,.2);  color: #ef4444; }
+  .result-draw   { background: rgba(245,158,11,.2); color: #f59e0b; }
+  .result-bye    { background: rgba(167,139,250,.2); color: #a78bfa; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  td { padding: 9px 12px; border-bottom: 1px solid #2e3350; font-size: 13px; }
+  td:first-child { color: #7c82a0; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .07em; width: 38%; }
+  .footer { padding: 14px 28px; font-size: 11px; color: #7c82a0; border-top: 1px solid #2e3350; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>Résultat — Ronde {{ round }} / {{ num_rounds }}</h1>
+    <div class="sub">{{ tournament_name }}</div>
+  </div>
+  <div class="body">
+    <span class="result-badge result-{{ result }}">{{ result_fr }}</span>
+    <table>
+      <tr><td>Joueur</td>
+          <td><strong>{{ player_name }}</strong>{% if player_elo %} <span style="color:#7c82a0">({{ player_elo }})</span>{% endif %}
+          {% if player_club %}<br><span style="font-size:11px;color:#7c82a0">{{ player_club }}</span>{% endif %}</td></tr>
+      <tr><td>Adversaire</td>
+          <td><strong>{{ opponent_name }}</strong>{% if opponent_elo %} <span style="color:#7c82a0">({{ opponent_elo }})</span>{% endif %}
+          {% if opponent_club %}<br><span style="font-size:11px;color:#7c82a0">{{ opponent_club }}</span>{% endif %}</td></tr>
+      {% if color %}<tr><td>Couleur</td><td>{{ color }}</td></tr>{% endif %}
+      {% if board  %}<tr><td>Échiquier</td><td>{{ board }}</td></tr>{% endif %}
+      <tr><td>Score total</td><td><strong>{{ pts_after }}</strong> pts</td></tr>
+    </table>
+  </div>
+  <div class="footer">FFE Tournament Tracker · Notification automatique</div>
+</div>
+</body>
+</html>

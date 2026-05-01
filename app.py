@@ -14,6 +14,19 @@ app = Flask(__name__, template_folder='templates')
 _cache = {}
 _cache_lock = threading.Lock()
 
+# ── Notification module (optional — safe to run without .env) ──
+try:
+    from config import CONFIG
+    from notifications import init_notif, detect_and_notify, flush_pending_queue
+    from notifications.routes import notif_bp
+    app.register_blueprint(notif_bp)
+    init_notif(CONFIG)
+    _notif_enabled = True
+except Exception as _notif_err:
+    _notif_enabled = False
+    import sys
+    print(f'[WARN] Notifications disabled: {_notif_err}', file=sys.stderr)
+
 
 @app.route('/')
 def index():
@@ -38,6 +51,14 @@ def api_tournament(ref):
 
     with _cache_lock:
         _cache[ref] = data
+
+    # ── Notifications (only on explicit refresh, never blocking) ──
+    if _notif_enabled and refresh and CONFIG.get('flush_on_refresh'):
+        try:
+            detect_and_notify(ref, data)
+            flush_pending_queue()
+        except Exception as e:
+            app.logger.error(f'Notification pipeline error: {e}')
 
     return jsonify(data)
 
