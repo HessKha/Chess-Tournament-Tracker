@@ -24,7 +24,13 @@ def detect_events(ref: str, new_data: dict, db_path: str) -> list:
     num_rounds    = new_data.get('num_rounds', 0)
     tournament_name = new_data.get('tournament', {}).get('name', f'Tournoi {ref}')
 
+    ffe_url = (new_data.get('tournament') or {}).get('results_url') \
+              or f'https://www.echecs.asso.fr/Resultats.aspx?URL=Tournois/Id/{ref}/{ref}&Action=Ga'
+
     for player_nr_str, player in players.items():
+        # Skip rank_* players (unmatched in FFE player list, nr=None)
+        if not player_nr_str.isdigit():
+            continue
         player_nr = int(player_nr_str)
         old = _db.get_snapshot(db_path, ref, player_nr)
 
@@ -41,15 +47,24 @@ def detect_events(ref: str, new_data: dict, db_path: str) -> list:
             old_result = old_rd['result'] if old_rd else 'upcoming'
             new_result = new_rd['result']
 
+            # Score from completed rounds before this round
+            pts_before = sum(
+                1.0 if r['result'] in ('win', 'bye') else 0.5 if r['result'] == 'draw' else 0.0
+                for r in player.get('rounds', [])
+                if r['result'] in TERMINAL and r['round'] < rnum
+            )
+
             base = {
                 'ref':             ref,
                 'tournament_name': tournament_name,
                 'num_rounds':      num_rounds,
+                'ffe_url':         ffe_url,
                 'player_nr':       player_nr,
                 'player_name':     player.get('name', ''),
                 'player_elo':      player.get('elo', 0),
                 'player_club':     player.get('club', ''),
                 'round':           rnum,
+                'pts_before':      pts_before,
                 'opponent_name':   new_rd.get('opponent_name', ''),
                 'opponent_elo':    new_rd.get('opponent_elo', 0),
                 'opponent_club':   new_rd.get('opponent_club', ''),
@@ -91,6 +106,8 @@ def update_snapshots(ref: str, new_data: dict, db_path: str) -> None:
     players    = new_data.get('players', {})
     num_rounds = new_data.get('num_rounds', 0)
     for player_nr_str, player in players.items():
+        if not player_nr_str.isdigit():
+            continue  # Skip rank_* players (no integer nr)
         player_nr   = int(player_nr_str)
         rounds_json = json.dumps(player.get('rounds', []))
         _db.upsert_snapshot(db_path, ref, player_nr, rounds_json, num_rounds)

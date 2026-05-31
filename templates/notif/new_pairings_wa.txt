@@ -4,3 +4,6 @@ Appariements Ronde {{ round }}/{{ num_rounds }}
 *{{ player_name }}* vs *{{ opponent_name }}*{% if opponent_elo %} ({{ opponent_elo }}){% endif %}
 {% if opponent_club %}Club adv. : {{ opponent_club }}
 {% endif %}{% if color %}{{ color }}{% endif %}{% if board %} · Éch.{{ board }}{% endif %}
+
+Score avant la partie : *{{ pts_before }}* pts
+🔗 {{ ffe_url }}

@@ -22,6 +22,7 @@
   td:first-child { color: #7c82a0; font-size: 11px; font-weight: 700; text-transform: uppercase;
     letter-spacing: .07em; width: 38%; }
   .footer { padding: 14px 28px; font-size: 11px; color: #7c82a0; border-top: 1px solid #2e3350; }
+  .footer a { color: #4f7ef8; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -41,10 +42,14 @@
           {% if opponent_club %}<br><span style="font-size:11px;color:#7c82a0">{{ opponent_club }}</span>{% endif %}</td></tr>
       {% if color %}<tr><td>Couleur</td><td>{{ color }}</td></tr>{% endif %}
       {% if board  %}<tr><td>Échiquier</td><td>{{ board }}</td></tr>{% endif %}
-      <tr><td>Score total</td><td><strong>{{ pts_after }}</strong> pts</td></tr>
+      <tr><td>Score avant</td><td>{{ pts_before }} pts</td></tr>
+      <tr><td>Score après la partie</td><td><strong>{{ pts_after }}</strong> pts</td></tr>
     </table>
   </div>
-  <div class="footer">FFE Tournament Tracker · Notification automatique</div>
+  <div class="footer">
+    FFE Tournament Tracker · Notification automatique ·
+    <a href="{{ ffe_url }}" target="_blank">Voir les résultats ↗</a>
+  </div>
 </div>
 </body>
 </html>

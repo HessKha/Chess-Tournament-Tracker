@@ -917,6 +917,7 @@ let STATE = {
   tournaments: {},            // { ref: apiResponseData }
   selectedPlayers: new Set(), // Set<"ref:nr"> — clé composite string
   focusRound: null,
+  summarySort: { col: null, dir: 1 },  // col: string key, dir: 1=asc -1=desc
   playerFilter: '',
   autoRefresh: 0,             // intervalle en ms (0 = manuel)
   autoRefreshTimer: null,
@@ -1399,7 +1400,10 @@ function buildTournoisPanel() {
       : '—';
 
     const ffe_info_url    = `${ffeBase}/FicheTournoi.aspx?Ref=${ref}`;
-    const ffe_results_url = `${ffeBase}/Resultats.aspx?Ref=${ref}`;
+    // Use the real results_url stored by the scraper (includes correct URL= path + Action=Ga).
+    // Fall back to standard pattern if not yet available (old cached data).
+    const ffe_results_url = t.tournament.results_url
+      || `${ffeBase}/Resultats.aspx?URL=Tournois/Id/${ref}/${ref}&Action=Ga`;
 
     const rows = [
       t.dates   && ['Dates',    t.dates],
@@ -1487,11 +1491,47 @@ function updatePlayerListItems() {
 }
 
 // ── Synthèse ─────────────────────────────────────────────────
+function toggleSummarySort(col) {
+  if (STATE.summarySort.col === col) STATE.summarySort.dir *= -1;
+  else { STATE.summarySort.col = col; STATE.summarySort.dir = 1; }
+  refreshMainView();
+}
+
 function buildSummary() {
-  const selected = getSelectedPlayers();
+  let selected = getSelectedPlayers();
   if (!selected.length) return '';
   const focusR = STATE.focusRound;
   const multiT = Object.keys(STATE.tournaments).length > 1;
+
+  // ── Sort ─────────────────────────────────────────────────────
+  const { col, dir } = STATE.summarySort;
+  if (col) {
+    selected = [...selected].sort((a, b) => {
+      const pa = a.player, pb = b.player;
+      let va, vb;
+      switch (col) {
+        case 'name':    va = pa.name;            vb = pb.name;            break;
+        case 'rank':    va = pa.rank  ?? 99999;  vb = pb.rank  ?? 99999;  break;
+        case 'elo':     va = pa.elo   || 0;      vb = pb.elo   || 0;      break;
+        case 'club':    va = pa.club  || '';     vb = pb.club  || '';     break;
+        case 'tournoi': va = a.tournamentName;   vb = b.tournamentName;   break;
+        case 'score':   va = playerScoreInfo(pa).score; vb = playerScoreInfo(pb).score; break;
+        default: return 0;
+      }
+      if (typeof va === 'string') return dir * va.localeCompare(vb);
+      return dir * (va - vb);
+    });
+  }
+
+  // ── Sort-header helper ───────────────────────────────────────
+  const si = c => STATE.summarySort.col === c
+    ? `<span style="color:var(--accent);font-size:9px">${STATE.summarySort.dir===1?'▲':'▼'}</span>`
+    : `<span style="color:var(--border);font-size:9px">⇅</span>`;
+  // cls: optional CSS class, inlineStyle: optional extra inline style
+  const th = (c, label, cls='', inlineStyle='') => {
+    const s = ['cursor:pointer','user-select:none', inlineStyle].filter(Boolean).join(';');
+    return `<th${cls?' class="'+cls+'"':''} style="${s}" onclick="toggleSummarySort('${c}')">${label} ${si(c)}</th>`;
+  };
 
   const rows = selected.map(({ ref, nr, player: p, tournamentName }) => {
     const tdata    = STATE.tournaments[ref];
@@ -1546,7 +1586,7 @@ function buildSummary() {
       <td style="text-align:center;white-space:nowrap;font-size:13px">${rankDisp}</td>
       <td class="summary-elo" style="color:var(--muted);font-size:12px">${p.elo||'—'}</td>
       <td style="font-size:12px;color:var(--muted)">${esc(p.club||'—')}</td>
-      <td class="summary-tournoi" style="font-size:11px;color:var(--accent)">${esc(tournamentName)}</td>
+      ${multiT ? `<td class="summary-tournoi" style="font-size:11px;color:var(--accent)">${esc(tournamentName)}</td>` : ''}
       <td class="score-cell" style="color:${scoreColor}">${ptsDisp}</td>
       <td>${lastCell}</td>
       <td>${focusCell}</td>
@@ -1558,12 +1598,12 @@ function buildSummary() {
     <div class="section-title">Synthèse (${selected.length} joueur${selected.length>1?'s':''})</div>
     <div class="tbl-wrap"><table>
       <thead><tr>
-        <th>Joueur</th>
-        <th style="text-align:center">Clt</th>
-        <th class="summary-elo">Elo</th>
-        <th>Club</th>
-        <th class="summary-tournoi">Tournoi</th>
-        <th>Score</th>
+        ${th('name',    'Joueur')}
+        ${th('rank',    'Clt',     '',             'text-align:center')}
+        ${th('elo',     'Elo',     'summary-elo')}
+        ${th('club',    'Club')}
+        ${multiT ? th('tournoi', 'Tournoi', 'summary-tournoi') : ''}
+        ${th('score',   'Score')}
         <th>Dernière ronde</th>
         <th>Ronde ${esc(focusLabel)}</th>
       </tr></thead>
@@ -2008,10 +2048,19 @@ document.addEventListener('click', e => {
 
 function _saveSession() {
   try {
+    // v3: store {key, name} objects so restore can fall back to name-matching
+    // if the player's dict key changes between scrapes (FFE list updates, rank_ → nr, etc.)
+    const playerEntries = [...STATE.selectedPlayers].map(key => {
+      const colonIdx = key.indexOf(':');
+      const ref = key.slice(0, colonIdx);
+      const nr  = key.slice(colonIdx + 1);
+      const p   = STATE.tournaments[ref]?.players?.[nr];
+      return { key, name: p?.name ?? null };
+    });
     localStorage.setItem(_LS_SESS, JSON.stringify({
-      v: 2,
+      v: 3,
       refs:        Object.keys(STATE.tournaments),
-      players:     [...STATE.selectedPlayers],
+      players:     playerEntries,
       focusRound:  STATE.focusRound,
       autoRefresh: STATE.autoRefresh,
     }));
@@ -2021,7 +2070,7 @@ function _saveSession() {
 async function _restoreSession() {
   let s;
   try { s = JSON.parse(localStorage.getItem(_LS_SESS)); } catch {}
-  if (!s || s.v !== 2 || !Array.isArray(s.refs) || !s.refs.length) return;
+  if (!s || ![2,3].includes(s.v) || !Array.isArray(s.refs) || !s.refs.length) return;
 
   // Show restore banner
   const banner   = document.getElementById('restoreBanner');
@@ -2050,12 +2099,36 @@ async function _restoreSession() {
     buildFicheSelector();
     buildTournoisPanel();
 
-    // Restore selected players (only keep valid ref:nr keys)
+    // Restore selected players — v3: {key,name} objects; v2: plain strings
+    // Strategy: exact key match first; if not found, fall back to name match
+    // within the same tournament (handles key drift when FFE updates their data).
     const validKeys = new Set(
       Object.entries(STATE.tournaments)
         .flatMap(([ref, t]) => Object.keys(t.players).map(nr => `${ref}:${nr}`))
     );
-    STATE.selectedPlayers = new Set((s.players || []).filter(k => validKeys.has(k)));
+    // name → key lookup per tournament (norm: uppercase, trim)
+    const nameToKey = {};
+    for (const [ref, t] of Object.entries(STATE.tournaments)) {
+      for (const [k, p] of Object.entries(t.players)) {
+        if (p.name) nameToKey[`${ref}:${p.name.trim().toUpperCase()}`] = `${ref}:${k}`;
+      }
+    }
+    const restoredKeys = [];
+    const rawPlayers = s.players || [];
+    for (const entry of rawPlayers) {
+      // Support both v2 (plain string) and v3 ({key, name})
+      const key  = typeof entry === 'string' ? entry : entry.key;
+      const name = typeof entry === 'string' ? null  : entry.name;
+      if (validKeys.has(key)) {
+        restoredKeys.push(key);                           // exact match ✓
+      } else if (name) {
+        const ref      = key.slice(0, key.indexOf(':'));
+        const nameKey  = `${ref}:${name.trim().toUpperCase()}`;
+        const foundKey = nameToKey[nameKey];
+        if (foundKey) restoredKeys.push(foundKey);        // name fallback ✓
+      }
+    }
+    STATE.selectedPlayers = new Set(restoredKeys);
     updatePlayerListItems();
     refreshMainView();
 
@@ -2108,6 +2181,27 @@ let NOTIF_STATE = {
   sfSelectedPlayers: new Set(),     // Set<string nr> for subscription player picker
   sfPlayerFilter:   '',             // search text in picker
 };
+
+// ============================================================
+// NOTIFICATIONS — SAFE FETCH HELPER
+// ============================================================
+/**
+ * Wrapper around fetch() that:
+ * - Checks r.ok before parsing JSON (avoids "Unexpected token '<'" from HTML error pages)
+ * - Throws a meaningful Error with the server's error message or HTTP status
+ */
+async function _apiFetch(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) {
+    let msg = `HTTP ${r.status}`;
+    try {
+      const j = await r.json();
+      msg = j.error || msg;
+    } catch {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
 
 // ============================================================
 // NOTIFICATIONS — INIT (called once when tab first opened)
@@ -2252,9 +2346,7 @@ function _notifStatus(section, msg, type='ok') {
 // ============================================================
 async function loadRecipients() {
   try {
-    const r = await fetch('/api/notif/recipients');
-    const data = await r.json();
-    NOTIF_STATE.recipients = data;
+    NOTIF_STATE.recipients = await _apiFetch('/api/notif/recipients');
     _renderRecipients();
   } catch(e) {
     _notifStatus('recipients', 'Erreur de chargement : ' + e.message, 'err');
@@ -2368,8 +2460,7 @@ async function testRecipient(id, channel) {
 // ============================================================
 async function loadLists() {
   try {
-    const r = await fetch('/api/notif/lists');
-    NOTIF_STATE.lists = await r.json();
+    NOTIF_STATE.lists = await _apiFetch('/api/notif/lists');
     _renderLists();
   } catch(e) { _notifStatus('lists', 'Erreur: '+e.message, 'err'); }
 }
@@ -2471,8 +2562,7 @@ async function removeListMember(listId, memberId) {
 // ============================================================
 async function loadWatchlists() {
   try {
-    const r = await fetch('/api/notif/watchlists');
-    NOTIF_STATE.watchlists = await r.json();
+    NOTIF_STATE.watchlists = await _apiFetch('/api/notif/watchlists');
     _renderWatchlists();
   } catch(e) { _notifStatus('watchlists','Erreur: '+e.message,'err'); }
 }
@@ -2579,8 +2669,7 @@ async function deleteWatchlistEntry(watchlistId, playerName) {
 // ============================================================
 async function loadSubscriptions() {
   try {
-    const r = await fetch('/api/notif/subscriptions');
-    NOTIF_STATE.subscriptions = await r.json();
+    NOTIF_STATE.subscriptions = await _apiFetch('/api/notif/subscriptions');
     _renderSubscriptions();
   } catch(e) { _notifStatus('subscriptions','Erreur: '+e.message,'err'); }
 }
@@ -2594,7 +2683,12 @@ function _sfRenderPlayers(ref) {
     return;
   }
   const filter = NOTIF_STATE.sfPlayerFilter.toLowerCase();
-  const players = Object.values(STATE.tournaments[ref].players)
+  // Use dict entries so we have the key (never null, even for rank_* players).
+  // Only show players with a numeric key — rank_* players have no stable FFE number
+  // and cannot be tracked by player_nrs in a subscription.
+  const players = Object.entries(STATE.tournaments[ref].players)
+    .filter(([k]) => /^\d+$/.test(k))           // numeric keys only
+    .map(([k, p]) => ({ key: k, ...p }))
     .sort((a, b) => a.name.localeCompare(b.name))
     .filter(p => !filter
       || p.name.toLowerCase().includes(filter)
@@ -2604,7 +2698,7 @@ function _sfRenderPlayers(ref) {
     return;
   }
   wrap.innerHTML = players.map(p => {
-    const key = String(p.nr);
+    const key = p.key;
     const sel = NOTIF_STATE.sfSelectedPlayers.has(key);
     return `<div class="notif-player-row${sel?' nsel':''}" onclick="_sfTogglePlayer('${key}')">
       <input type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation();_sfTogglePlayer('${key}')">
@@ -2885,8 +2979,7 @@ async function deleteSubscription(id) {
 // ============================================================
 async function loadQueue() {
   try {
-    const r = await fetch('/api/notif/queue?status=pending');
-    NOTIF_STATE.queue = await r.json();
+    NOTIF_STATE.queue = await _apiFetch('/api/notif/queue?status=pending');
     _renderQueue();
   } catch(e) { _notifStatus('queue','Erreur: '+e.message,'err'); }
 }
@@ -2945,10 +3038,9 @@ async function flushQueue() {
 
 async function loadHistory() {
   try {
-    const r = await fetch('/api/notif/history?limit=100');
-    NOTIF_STATE.history = await r.json();
+    NOTIF_STATE.history = await _apiFetch('/api/notif/history?limit=100');
     _renderHistory();
-  } catch(e) {}
+  } catch(e) { _notifStatus('queue','Erreur historique: '+e.message,'err'); }
 }
 
 function _renderHistory() {

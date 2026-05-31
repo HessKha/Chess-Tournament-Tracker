@@ -291,7 +291,8 @@ def parse_grid(soup, players):
         rank_to_info[rank] = {'name': name, 'elo': elo}
 
     # Pass 2 — parse full player data
-    name_to_nr = {v['name'].upper(): k for k, v in players.items()}
+    # Use _norm() (strips accents + uppercase + collapses spaces) for stable matching
+    name_to_nr = {_norm(v['name']): k for k, v in players.items()}
 
     for rank, cells, name in _player_rows():
         nr = _lookup_player_nr(name, name_to_nr)
@@ -538,6 +539,7 @@ def scrape_tournament(ref):
     # Grid first (also used for tournament name)
     grid_soup = get_page(f"{base}&Action=Ga")
     info = get_tournament_info(grid_soup, ref)
+    info['results_url'] = base + '&Action=Ga'  # Action=Ga required — bare URL crashes FFE server
 
     # Players list
     players = parse_players_list(get_page(f"{base}&Action=Ls"))
@@ -812,13 +814,23 @@ def _parse_score(text):
 
 
 def _norm(name):
-    return re.sub(r'\s+', ' ', str(name).strip().upper())
+    """Normalize player name: strip accents, uppercase, collapse spaces.
+    Mirrors norm_player_name() in notifications/db.py — keep them in sync."""
+    s = unicodedata.normalize('NFD', str(name))
+    s = ''.join(c for c in s if unicodedata.category(c) != 'Mn')
+    return re.sub(r'\s+', ' ', s.strip().upper())
 
 
 def _lookup_player_nr(name, name_to_nr):
-    norm = name.upper()
+    """
+    Match a grid player name to a player-list number.
+    Keys in name_to_nr are already _norm()-ed.
+    Uses exact match first, then substring fuzzy fallback.
+    """
+    norm = _norm(name)   # accent-stripped, uppercased, spaces collapsed
     if norm in name_to_nr:
         return name_to_nr[norm]
+    # Fuzzy fallback: substring inclusion (handles truncated/extended names)
     for pname, nr in name_to_nr.items():
         if norm in pname or pname in norm:
             return nr

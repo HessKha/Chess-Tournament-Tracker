@@ -4,9 +4,15 @@ Reads from .env file (optional) and environment variables.
 All notification features are disabled if credentials are absent — the app works normally.
 """
 import os
-from dotenv import load_dotenv
 
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv not installed — environment variables used as-is
+
+# Base directory = folder containing this file (absolute, stable across working dirs)
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def _bool(key, default='false'):
@@ -14,8 +20,9 @@ def _bool(key, default='false'):
 
 
 CONFIG = {
-    # Database
-    'db_path':           os.getenv('NOTIF_DB_PATH', 'notifications.db'),
+    # Database — absolute path so the file is always found regardless of CWD
+    'db_path':           os.getenv('NOTIF_DB_PATH',
+                             os.path.join(_BASE_DIR, 'notifications.db')),
 
     # Email — SMTP
     'smtp_host':         os.getenv('SMTP_HOST', ''),

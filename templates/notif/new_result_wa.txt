@@ -6,4 +6,5 @@ vs *{{ opponent_name }}*{% if opponent_elo %} ({{ opponent_elo }}){% endif %}
 {% if opponent_club %}Club : {{ opponent_club }}
 {% endif %}{% if color %}{{ color }}{% endif %}{% if board %} · Éch.{{ board }}{% endif %}
 
-Score : *{{ pts_after }}* pts
+Score après la partie : *{{ pts_after }}* pts
+🔗 {{ ffe_url }}

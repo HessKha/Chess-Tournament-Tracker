@@ -35,8 +35,8 @@ _FILE_MAP = {
 }
 
 _DEFAULT_SUBJECTS = {
-    'new_result':   '[FFE] Résultat Rd{{ round }} — {{ player_name }} : {{ result|upper }}',
-    'new_pairings': '[FFE] Appariements Rd{{ round }} — {{ player_name }} vs {{ opponent_name }}',
+    'new_result':   '[FFE-T] - {{ ref }} Résultat Rd{{ round }} — {{ player_name }} : {{ result|upper }}',
+    'new_pairings': '[FFE-T] - {{ ref }} Appariements Rd{{ round }} — {{ player_name }} vs {{ opponent_name }}',
 }
 
 _RESULT_FR = {
@@ -50,7 +50,9 @@ _RESULT_FR = {
 def _build_ctx(event: dict) -> dict:
     ctx = dict(event)
     ctx['result_fr'] = _RESULT_FR.get(event.get('result', ''), event.get('result', ''))
-    ctx.setdefault('pts_after', 0)
+    ctx.setdefault('pts_after',  0)
+    ctx.setdefault('pts_before', 0)
+    ctx.setdefault('ffe_url', f"https://www.echecs.asso.fr/Resultats.aspx?URL=Tournois/Id/{event.get('ref','')}/{event.get('ref','')}&Action=Ga")
     ctx.setdefault('opponent_name', '')
     ctx.setdefault('opponent_elo', 0)
     ctx.setdefault('opponent_club', '')
